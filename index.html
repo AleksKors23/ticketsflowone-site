@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicketsFlowOne (TFO)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['Rubik', 'Manrope', 'sans-serif'],
+            hud: ['Chakra Petch', 'Manrope', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            base: '#0B0E0C',
+            surface: '#111613',
+            limevolt: '#B4F461',
+            limeneon: '#84CC16',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --cx: -999px;
+      --cy: -999px;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #151E17 0%, #0D120F 50%, #090C0A 100%);
+      color: #F3F5F4;
+      font-family: 'Manrope', 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .txt-light { color: #F3F5F4 !important; }
+    .txt-soft { color: #D4D8D6 !important; }
+    .txt-muted { color: #A6B0AB !important; }
+
+    .hero-gradient-top {
+      background: linear-gradient(180deg, #FFFFFF 0%, #DCE4DE 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-gradient-lime {
+      background: linear-gradient(95deg, #ECFCB8 0%, #B4F461 42%, #65A30D 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .bg-tfo-watermark {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-tfo-watermark span {
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: clamp(14rem, 34vw, 34rem);
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      color: rgba(180, 244, 97, 0.032);
+    }
+
+    .cursor-grid-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        linear-gradient(to right, rgba(180, 244, 97, 0.19) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 244, 97, 0.19) 1px, transparent 1px);
+      background-size: 36px 36px;
+      -webkit-mask-image: radial-gradient(290px circle at var(--cx) var(--cy), rgba(0, 0, 0, 0.95), transparent 82%);
+      mask-image: radial-gradient(290px circle at var(--cx) var(--cy), rgba(0, 0, 0, 0.95), transparent 82%);
+    }
+
+    .cursor-glow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        520px circle at var(--cx) var(--cy),
+        rgba(180, 244, 97, 0.13),
+        rgba(132, 204, 22, 0.04) 45%,
+        transparent 75%
+      );
+    }
+
+    @keyframes blinkLamp {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(180, 244, 97, 0.95);
+      }
+      50% {
+        opacity: 0.25;
+        transform: scale(0.82);
+        box-shadow: 0 0 2px rgba(180, 244, 97, 0.25);
+      }
+    }
+
+    .status-lamp {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #B4F461;
+      animation: blinkLamp 1.4s ease-in-out infinite;
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(18, 24, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .feature-pill:hover {
+      transform: translateX(3px);
+      border-color: rgba(180, 244, 97, 0.42);
+      background: rgba(24, 33, 27, 0.92);
+    }
+
+    .check-big {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(180, 244, 97, 0.14);
+      border: 1px solid rgba(180, 244, 97, 0.35);
+      color: #B4F461;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: transform 0.22s ease, background 0.22s ease;
+    }
+
+    .feature-pill:hover .check-big {
+      transform: scale(1.12);
+      background: rgba(180, 244, 97, 0.24);
+    }
+
+    .glass-box {
+      position: relative;
+      background: linear-gradient(165deg, rgba(22, 29, 24, 0.9) 0%, rgba(12, 16, 13, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glass-box:hover {
+      transform: translateY(-4px);
+      border-color: rgba(180, 244, 97, 0.45);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), 0 0 28px rgba(180, 244, 97, 0.1);
+    }
+
+    .card-icon-badge {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(180, 244, 97, 0.09);
+      border: 1px solid rgba(180, 244, 97, 0.26);
+      color: #B4F461;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glass-box:hover .card-icon-badge {
+      transform: scale(1.1) rotate(-3deg);
+      background: rgba(180, 244, 97, 0.18);
+      box-shadow: 0 0 20px rgba(180, 244, 97, 0.24);
+    }
+
+    .unlimited-card {
+      background: linear-gradient(155deg, rgba(180, 244, 97, 0.13) 0%, rgba(18, 25, 20, 0.96) 48%, rgba(10, 14, 11, 0.98) 100%);
+      border: 1px solid rgba(180, 244, 97, 0.48);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 36px rgba(180, 244, 97, 0.12);
+    }
+
+    .btn-lime {
+      background: linear-gradient(135deg, #B4F461 0%, #84CC16 100%);
+      color: #090D0A !important;
+      box-shadow: 0 0 24px rgba(180, 244, 97, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-lime:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(180, 244, 97, 0.5);
+      filter: brightness(1.04);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F3F5F4 !important;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(180, 244, 97, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .logo-free-tilt {
+      --rx: 0deg;
+      --ry: 0deg;
+      transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+      transition: transform 0.14s ease-out;
+    }
+
+    .lang-menu {
+      background: linear-gradient(165deg, rgba(22, 30, 25, 0.98) 0%, rgba(11, 15, 12, 0.99) 100%);
+      border: 1px solid rgba(180, 244, 97, 0.28);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75), 0 0 24px rgba(180, 244, 97, 0.08);
+      backdrop-filter: blur(18px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-limevolt selection:text-base">
+
+  <div class="bg-tfo-watermark" aria-hidden="true"><span>TFO</span></div>
+  <div class="cursor-grid-layer" aria-hidden="true"></div>
+  <div class="cursor-glow-layer" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0E0C]/88 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2">
+      <button type="button" onclick="navigatePage('home')" class="flex items-center gap-2 text-left cursor-pointer shrink-0">
+        <span class="font-hud text-xl sm:text-2xl font-bold tracking-tight txt-light">
+          TicketsFlow<span class="text-limevolt">One</span>
+        </span>
+      </button>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium txt-soft md:flex">
+        <button type="button" onclick="navigatePage('home', 'why-tfo')" data-i18n="nav.why" class="hover:text-limevolt transition cursor-pointer">
+          Почему TFO?
+        </button>
+        <button type="button" onclick="navigatePage('licenses')" data-i18n="nav.licenses" class="hover:text-limevolt transition cursor-pointer">
+          Лицензии
+        </button>
+        <button type="button" onclick="navigatePage('download')" data-i18n="nav.download" class="hover:text-limevolt transition cursor-pointer">
+          Download
+        </button>
+        <button type="button" onclick="navigatePage('faq')" data-i18n="nav.faq" class="hover:text-limevolt transition cursor-pointer">
+          FAQ
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div id="lang-dropdown" class="relative">
+          <button
+            type="button"
+            id="lang-trigger"
+            onclick="toggleLangMenu(event)"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="btn-ghost inline-flex items-center gap-2 rounded-xl px-3 py-1.5 sm:py-2 font-mono text-xs font-bold cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5 text-limevolt shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span id="lang-current-code">RU</span>
+            <svg id="lang-chevron" class="h-3.5 w-3.5 txt-muted transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div
+            id="lang-menu"
+            role="listbox"
+            class="lang-menu hidden absolute right-0 mt-2 w-44 rounded-2xl p-1.5 z-50"
+          >
+            <button
+              type="button"
+              role="option"
+              data-lang-option="ru"
+              onclick="setLanguage('ru')"
+              class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition cursor-pointer"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="font-mono text-[11px] text-limevolt">RU</span>
+                <span class="txt-light">Русский</span>
+              </span>
+              <span data-lang-check="ru" class="text-limevolt font-bold">✓</span>
+            </button>
+
+            <button
+              type="button"
+              role="option"
+              data-lang-option="en"
+              onclick="setLanguage('en')"
+              class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition cursor-pointer"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="font-mono text-[11px] text-limevolt">EN</span>
+                <span class="txt-light">English</span>
+              </span>
+              <span data-lang-check="en" class="hidden text-limevolt font-bold">✓</span>
+            </button>
+
+            <button
+              type="button"
+              role="option"
+              data-lang-option="uk"
+              onclick="setLanguage('uk')"
+              class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition cursor-pointer"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="font-mono text-[11px] text-limevolt">UK</span>
+                <span class="txt-light">Українська</span>
+              </span>
+              <span data-lang-check="uk" class="hidden text-limevolt font-bold">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="navigatePage('faq')" data-i18n="nav.faq" class="btn-ghost rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer md:hidden">
+          FAQ
+        </button>
+        <button type="button" onclick="navigatePage('download')" data-i18n="cta.downloadFree" class="btn-lime rounded-xl px-4 py-2 font-hud text-xs sm:text-sm font-bold cursor-pointer">
+          Скачать бесплатно
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="page-home" class="relative z-10">
+
+    <section class="mx-auto grid max-w-6xl items-start gap-10 px-5 pb-16 pt-3 md:pt-5 lg:grid-cols-[1.28fr_0.72fr] lg:gap-10">
+      <div>
+        <div class="flex flex-wrap items-center gap-4">
+          <div id="hero-logo-wrap" class="inline-block">
+            <img
+              id="hero-logo-img"
+              src="./Logo.png"
+              alt="TicketsFlowOne"
+              onerror="this.style.display='none'"
+              class="logo-free-tilt h-28 w-28 sm:h-32 sm:w-32 object-contain drop-shadow-[0_14px_32px_rgba(0,0,0,0.88)]"
+            />
+          </div>
+
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-limevolt/35 bg-limevolt/[0.08] px-4 py-1.5 font-mono text-xs sm:text-sm text-limevolt">
+            <span class="status-lamp" aria-hidden="true"></span>
+            <span data-i18n="hero.badge">Персональный HUD для специалиста</span>
+          </div>
+        </div>
+
+        <h1 class="mt-4 font-display text-[2.65rem] font-black tracking-tight sm:text-[3.55rem] lg:text-[4.25rem] leading-[1.05]">
+          <span class="block hero-gradient-top" data-i18n="hero.titleLine1">Полный контроль</span>
+          <span class="block hero-gradient-lime mt-1.5" data-i18n="hero.titleLine2">над каждой сменой.</span>
+        </h1>
+
+        <p class="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed txt-soft" data-i18n="hero.subtitle">
+          Персональный HUD для контроля смены: счётчик тикетов, таймер активной заявки, паузы и простои, темп, цель смены, автозапуск программ и встроенный блокнот — всё под рукой в одном инструменте.
+        </p>
+
+        <ul class="mt-6 grid max-w-2xl grid-cols-1 gap-2.5 text-sm txt-light sm:grid-cols-2">
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p1">100% Portable — без установки</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p2">Поверх всех рабочих окон</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p3">&lt; 0,01% нагрузка на CPU</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p4">100% локально на ПК</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p5">Автозапуск программ</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p6">Работает без интернета</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p7">Настраивается под вас</span>
+          </li>
+          <li class="feature-pill">
+            <span class="check-big" aria-hidden="true">✓</span>
+            <span data-i18n="pills.p8">Учёт пауз и простоев</span>
+          </li>
+        </ul>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <button type="button" onclick="navigatePage('download')" data-i18n="cta.downloadFree" class="btn-lime rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
+            Скачать бесплатно
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-center lg:justify-end lg:pt-2">
+        <div class="w-full max-w-[330px] overflow-hidden rounded-3xl border border-limevolt/35 bg-surface shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
+          <div class="relative aspect-[9/16] w-full bg-black">
+            <video
+              id="promo-video"
+              src="./1.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              class="h-full w-full object-cover"
+            ></video>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0D120F]/95 px-3.5 py-2.5 text-xs font-mono">
+            <button
+              type="button"
+              id="play-toggle-btn"
+              onclick="togglePlayPause()"
+              class="btn-ghost rounded-lg px-2.5 py-1.5 cursor-pointer"
+            >
+              ⏸ Пауза
+            </button>
+
+            <button
+              type="button"
+              id="sound-toggle-btn"
+              onclick="toggleVideoSound()"
+              class="btn-ghost rounded-lg px-2.5 py-1.5 cursor-pointer"
+            >
+              🔇 Звук выкл
+            </button>
+
+            <label class="flex items-center gap-1.5 txt-soft">
+              <span>🔊</span>
+              <input
+                id="volume-slider"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.6"
+                oninput="changeVolume(this.value)"
+                data-i18n-aria="video.volumeAria"
+                aria-label="Громкость видео"
+                class="h-1.5 w-16 accent-[#B4F461] cursor-pointer"
+              />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why-tfo" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-14">
+      <div class="max-w-3xl">
+        <div class="font-mono text-xs font-bold uppercase tracking-widest text-limevolt" data-i18n="why.kicker">ВОЗМОЖНОСТИ</div>
+        <h2 class="mt-2 font-display text-3xl font-extrabold txt-light sm:text-4xl leading-[1.15]" data-i18n="why.title">Почему TFO?</h2>
+        <p class="mt-3 text-base sm:text-lg font-medium txt-soft leading-relaxed" data-i18n="why.subtitle">
+          Твой главный HUD для работы с тикетами: всё нужное под рукой, всё важное на виду.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c1Title">Счётчик заявок</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c1Desc">Удобно ведите счёт обработанным тикетам за смену.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#0B0E0C"/><circle cx="15" cy="12" r="2" fill="#0B0E0C"/><circle cx="10" cy="18" r="2" fill="#0B0E0C"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c2Title">Ваш интерфейс — ваши правила</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c2Desc">Настраивайте оформление, прозрачность и положение HUD, создавая комфортное рабочее пространство под себя.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c3Title">Автоматическое сохранение</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c3Desc">Все настройки и текущий прогресс смены сохраняются автоматически. Даже после перезагрузки компьютера вы продолжите работу с того же места — пока не начнёте новую смену.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c4Title">Умный учёт рабочего времени</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c4Desc">Фиксируйте отвлечения, технические простои и другие паузы отдельно от активной работы. Получайте объективную картину рабочего времени.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c5Title">Контроль темпа и целей</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c5Desc">Отслеживайте текущую скорость обработки тикетов, сравнивайте её с целевым показателем и сразу видите, сколько осталось до выполнения нормы и когда цель будет достигнута.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="13" x2="15" y2="15"/><line x1="9" y1="2" x2="15" y2="2"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c6Title">Таймер заявки</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c6Desc">Следите за временем активной заявки в реальном времени.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c7Title">Автозапуск программ</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c7Desc">Добавляйте необходимые рабочие приложения и запускайте их вручную по кнопке или автоматически при старте TFO.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c8Title">Встроенный блокнот</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c8Desc">Удобный блокнот для учёта тикетов и рабочих заметок всегда под рукой — без лишних окон.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="why.c9Title">Всё под рукой и перед глазами</h3>
+          <p class="mt-2 text-sm txt-soft leading-relaxed" data-i18n="why.c9Desc">Никаких громоздких таблиц и лишних вкладок. Все ключевые инструменты и показатели собраны в одном компактном интерфейсе.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="use-cases" class="mx-auto max-w-6xl scroll-mt-20 px-5 pb-12 pt-6">
+      <div class="max-w-2xl">
+        <div class="font-mono text-xs font-bold uppercase tracking-widest text-limevolt" data-i18n="cases.kicker">НЕ ТОЛЬКО ДЛЯ ТИКЕТОВ</div>
+        <h2 class="mt-2 font-display text-3xl font-extrabold txt-light sm:text-4xl leading-[1.2]" data-i18n="cases.title">Сферы применения</h2>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="13" width="4" height="6" rx="1.5"/><rect x="18" y="13" width="4" height="6" rx="1.5"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u1Title">Служба поддержки</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u1Desc">Тикеты и Helpdesk: контроль нормы, времени на обращение, пауз и темпа смены.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u2Title">Модерация и Anti-Fraud / KYC</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u2Desc">Проверка анкет, документов, жалоб и операций по сменной норме с учётом времени.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u3Title">Продажи и звонки</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u3Desc">Учёт звонков, касаний и лидов с разделением активной работы и перерывов.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="card-icon-badge" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4v10"/>
+            </svg>
+          </div>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u4Title">Потоковые задачи</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u4Desc">Рекрутинг, QA, разметка данных и любые повторяющиеся задачи с личной целью на день.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 pb-20 pt-4">
+      <div class="unlimited-card rounded-3xl px-6 py-10 sm:px-10 sm:py-12 text-center">
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]" data-i18n="bottomCta.title">
+          Готовы взять смену под контроль?
+        </h2>
+        <p class="mt-3 font-hud text-base sm:text-xl font-bold text-limevolt" data-i18n="bottomCta.subtitle">
+          Без установки. Без аккаунта. Без облака.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+          <button type="button" onclick="navigatePage('download')" data-i18n="cta.downloadFree" class="btn-lime rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
+            Скачать бесплатно
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <section id="page-licenses" class="hidden relative z-10 mx-auto max-w-6xl px-5 py-12 min-h-[75vh]">
+    <button type="button" onclick="navigatePage('home')" class="btn-ghost mb-6 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer">
+      <span data-i18n="common.backHome">← На главную</span>
+    </button>
+
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-2xl">
+        <div class="font-mono text-xs font-bold uppercase tracking-widest text-limevolt" data-i18n="licenses.kicker">ЛИЦЕНЗИИ</div>
+        <h1 class="mt-2 font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]" data-i18n="licenses.title">Пакеты часов и безлимит</h1>
+        <p class="mt-3 text-sm sm:text-base txt-soft" data-i18n="licenses.subtitle">
+          Выбирайте формат под свой график: пакеты часов или полный безлимит без ограничений.
+        </p>
+      </div>
+      <div class="rounded-xl border border-limevolt/30 bg-limevolt/10 px-3.5 py-2 font-mono text-xs text-limevolt" data-i18n="licenses.badge">
+        Оформление ключа
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="glass-box rounded-3xl p-6 flex flex-col justify-between">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-limevolt" data-i18n="licenses.p1Tag">СТАРТОВЫЙ</span>
+          <h2 class="mt-2 font-display text-2xl font-bold txt-light" data-i18n="licenses.p1Title">100 часов</h2>
+          <p class="mt-2 text-sm txt-soft" data-i18n="licenses.p1Desc">Чтобы спокойно проверить TFO в реальных сменах.</p>
+        </div>
+        <div class="mt-6 border-t border-white/[0.1] pt-4">
+          <div class="font-mono text-xs line-through txt-muted">$2.49</div>
+          <div class="font-hud text-3xl font-bold txt-light">$1.49</div>
+          <button type="button" onclick="openBuyModal('100 часов', '$1.49', 'p1')" data-i18n="licenses.buy" class="btn-ghost mt-4 w-full rounded-xl py-2.5 font-hud text-sm font-bold cursor-pointer">
+            Купить
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-box rounded-3xl p-6 flex flex-col justify-between">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-limevolt" data-i18n="licenses.p2Tag">БАЗОВЫЙ</span>
+          <h2 class="mt-2 font-display text-2xl font-bold txt-light" data-i18n="licenses.p2Title">300 часов</h2>
+          <p class="mt-2 text-sm txt-soft" data-i18n="licenses.p2Desc">Удобный объём часов для регулярных рабочих смен.</p>
+        </div>
+        <div class="mt-6 border-t border-white/[0.1] pt-4">
+          <div class="font-mono text-xs line-through txt-muted">$5.49</div>
+          <div class="font-hud text-3xl font-bold txt-light">$3.49</div>
+          <button type="button" onclick="openBuyModal('300 часов', '$3.49', 'p2')" data-i18n="licenses.buy" class="btn-ghost mt-4 w-full rounded-xl py-2.5 font-hud text-sm font-bold cursor-pointer">
+            Купить
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-box rounded-3xl p-6 flex flex-col justify-between">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-limevolt" data-i18n="licenses.p3Tag">РАСШИРЕННЫЙ</span>
+          <h2 class="mt-2 font-display text-2xl font-bold txt-light" data-i18n="licenses.p3Title">500 часов</h2>
+          <p class="mt-2 text-sm txt-soft" data-i18n="licenses.p3Desc">Хороший запас часов без частых продлений.</p>
+        </div>
+        <div class="mt-6 border-t border-white/[0.1] pt-4">
+          <div class="font-mono text-xs line-through txt-muted">$8.99</div>
+          <div class="font-hud text-3xl font-bold txt-light">$5.49</div>
+          <button type="button" onclick="openBuyModal('500 часов', '$5.49', 'p3')" data-i18n="licenses.buy" class="btn-ghost mt-4 w-full rounded-xl py-2.5 font-hud text-sm font-bold cursor-pointer">
+            Купить
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-box rounded-3xl p-6 flex flex-col justify-between">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-limevolt" data-i18n="licenses.p4Tag">БОЛЬШОЙ ЗАПАС</span>
+          <h2 class="mt-2 font-display text-2xl font-bold txt-light" data-i18n="licenses.p4Title">1000 часов</h2>
+          <p class="mt-2 text-sm txt-soft" data-i18n="licenses.p4Desc">Выгодный пакет для плотной работы, когда безлимит не нужен.</p>
+        </div>
+        <div class="mt-6 border-t border-white/[0.1] pt-4">
+          <div class="font-mono text-xs line-through txt-muted">$13.99</div>
+          <div class="font-hud text-3xl font-bold txt-light">$8.49</div>
+          <button type="button" onclick="openBuyModal('1000 часов', '$8.49', 'p4')" data-i18n="licenses.buy" class="btn-ghost mt-4 w-full rounded-xl py-2.5 font-hud text-sm font-bold cursor-pointer">
+            Купить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="unlimited-card mt-6 rounded-3xl p-7 sm:p-9">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-limevolt/40 bg-limevolt/15 px-3 py-1 font-mono text-xs font-bold text-limevolt">
+            <span data-i18n="licenses.unlimTag">БЕЗ ОГРАНИЧЕНИЙ ПО ЧАСАМ</span>
+          </div>
+          <h2 class="mt-3 font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]" data-i18n="licenses.unlimTitle">Безлимит</h2>
+          <p class="mt-2 text-sm sm:text-base txt-soft" data-i18n="licenses.unlimDesc">
+            Полный доступ к TicketsFlowOne без учёта часов и остатков. Подходит тем, кто работает сменами регулярно и хочет просто открыть программу и работать.
+          </p>
+        </div>
+
+        <div class="flex flex-col items-start lg:items-end">
+          <div class="font-mono text-sm line-through txt-muted">$23.99</div>
+          <div class="font-hud text-4xl sm:text-5xl font-bold text-limevolt">$11.99</div>
+          <button type="button" onclick="openBuyModal('Безлимит', '$11.99', 'unlim')" data-i18n="licenses.buy" class="btn-lime mt-4 rounded-xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
+            Купить
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-download" class="hidden relative z-10 mx-auto max-w-6xl px-5 py-12 min-h-[75vh]">
+    <button type="button" onclick="navigatePage('home')" class="btn-ghost mb-6 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer">
+      <span data-i18n="common.backHome">← На главную</span>
+    </button>
+
+    <div class="glass-box rounded-3xl p-6 sm:p-10">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-limevolt/35 bg-limevolt/[0.08] px-3.5 py-1 font-mono text-xs text-limevolt">
+            <span class="status-lamp" aria-hidden="true"></span>
+            <span data-i18n="download.currentVer">Актуальная версия • v1.8.5</span>
+          </div>
+          <h1 class="mt-3 font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]">TicketsFlowOne</h1>
+          <p class="mt-2 text-sm txt-soft" data-i18n="download.subtitle">Переключите платформу, посмотрите подсказку по запуску и скачайте архив.</p>
+        </div>
+
+        <div class="inline-flex rounded-xl border border-white/10 bg-black/45 p-1 text-sm font-semibold">
+          <button type="button" id="tab-win" onclick="switchOs('win')" class="inline-flex items-center gap-2 rounded-lg bg-limevolt px-4 py-2 text-[#090D0A] font-bold cursor-pointer">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM3 18.5L10.5 19.5V12.5H3V18.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM11.5 19.65L21 21V12.5H11.5V19.65Z"/>
+            </svg>
+            <span data-i18n="download.tabWin">Windows 10/11 x64</span>
+          </button>
+
+          <button type="button" id="tab-mac" onclick="switchOs('mac')" class="inline-flex items-center gap-2 rounded-lg px-4 py-2 txt-soft hover:text-white cursor-pointer">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+            </svg>
+            <span data-i18n="download.tabMac">macOS</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="download-notice" class="hidden mt-4 rounded-xl border border-limevolt/35 bg-limevolt/10 px-4 py-3 font-mono text-xs text-limevolt"></div>
+
+      <details class="mt-5 rounded-2xl border border-limevolt/25 bg-limevolt/[0.04] p-4">
+        <summary class="cursor-pointer font-mono text-xs sm:text-sm font-bold text-limevolt" data-i18n="download.whatsNewSummary">
+          Что нового в актуальной версии v1.8.5
+        </summary>
+        <ul class="mt-3 space-y-1.5 pl-4 text-xs sm:text-sm txt-soft list-disc">
+          <li data-i18n="download.wn1">Улучшена стабильность автосохранения прогресса смены и состояния таймеров при перезагрузке ПК.</li>
+          <li data-i18n="download.wn2">Оптимизирована отрисовка компактного HUD поверх полноэкранных и многооконных рабочих пространств.</li>
+          <li data-i18n="download.wn3">Доработана работа встроенного блокнота и быстрый запуск закреплённых рабочих программ.</li>
+        </ul>
+      </details>
+
+      <div id="os-panel-win" class="mt-5 rounded-2xl border border-white/[0.08] bg-black/40 p-5 sm:p-6">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-4">
+            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-limevolt/30 bg-limevolt/10 text-limevolt">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM3 18.5L10.5 19.5V12.5H3V18.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM11.5 19.65L21 21V12.5H11.5V19.65Z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.winTitle">Windows 10/11 x64 — как запустить, если система ругается</h2>
+              <p class="mt-2 text-sm leading-relaxed txt-soft" data-i18n-html="download.winDesc">
+                Вирусов внутри нет. На новые или неподписанные сертификатом утилиты Windows SmartScreen или антивирус могут реагировать предупреждением. Если появится окно «Windows защитила ваш ПК» — нажмите <strong class="txt-light">«Подробнее»</strong> и затем <strong class="txt-light">«Выполнить в любом случае»</strong>. Если антивирус блокирует файл — добавьте папку с программой в исключения.
+              </p>
+            </div>
+          </div>
+          <a href="https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.5/TicketsFlowOne_1.8.5.zip" onclick="handleReleaseClick('win');" data-i18n="download.winBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
+            Скачать для Windows 10/11 x64
+          </a>
+        </div>
+      </div>
+
+      <div id="os-panel-mac" class="hidden mt-5 rounded-2xl border border-white/[0.08] bg-black/40 p-5 sm:p-6">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-4">
+            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-limevolt/30 bg-limevolt/10 text-limevolt">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.macTitle">macOS — как разрешить запуск приложения</h2>
+              <p class="mt-2 text-sm leading-relaxed txt-soft" data-i18n-html="download.macDesc">
+                Вирусов внутри нет. Если macOS пишет, что приложение нельзя открыть или разработчик не проверен, нажмите правой кнопкой мыши (или <strong class="txt-light">Control + клик</strong>) по файлу, выберите <strong class="txt-light">«Открыть»</strong> и подтвердите запуск — либо разрешите его в <strong class="txt-light">Системные настройки — Конфиденциальность и безопасность</strong>.
+              </p>
+            </div>
+          </div>
+          <a href="#" onclick="handleReleaseClick('mac'); return false;" data-i18n="download.macBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
+            Скачать для macOS
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10">
+      <h2 class="text-center font-display text-2xl sm:text-3xl font-extrabold txt-light" data-i18n="quickStart.title">Быстрый старт</h2>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <div class="glass-box rounded-2xl p-6">
+          <div class="font-mono text-xs font-bold text-limevolt">01</div>
+          <h3 class="mt-3 font-display text-xl font-bold txt-light" data-i18n="quickStart.s1Title">Скачайте в любую папку и запустите</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="quickStart.s1Desc">Распакуйте архив в любую удобную папку и запустите без установки.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="font-mono text-xs font-bold text-limevolt">02</div>
+          <h3 class="mt-3 font-display text-xl font-bold txt-light" data-i18n="quickStart.s2Title">Настройте HUD</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="quickStart.s2Desc">Выберите метрики, цвета, цель смены и программы для автозапуска.</p>
+        </div>
+
+        <div class="glass-box rounded-2xl p-6">
+          <div class="font-mono text-xs font-bold text-limevolt">03</div>
+          <h3 class="mt-3 font-display text-xl font-bold txt-light" data-i18n="quickStart.s3Title">Начните смену</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="quickStart.s3Desc">Нажмите «Новая смена» — TFO начнёт считать заявки и время.</p>
+        </div>
+      </div>
+
+      <div class="glass-box mt-5 rounded-2xl p-6 sm:p-7">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-limevolt/35 bg-limevolt/10 text-limevolt" aria-hidden="true">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
+            </svg>
+          </div>
+
+          <div>
+            <h3 class="font-display text-xl font-bold txt-light" data-i18n="privacy.title">Ваши данные остаются у вас</h3>
+            <p class="mt-1.5 text-sm txt-soft" data-i18n="privacy.desc">
+              TFO работает полностью локально: статистика хранится только на вашем ПК, никуда не отправляется и не требует интернета.
+            </p>
+            <div class="mt-3.5 flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm txt-light">
+              <span class="flex items-center gap-1.5"><strong class="text-limevolt">✓</strong> <span data-i18n="privacy.f1">Без облака и аккаунтов</span></span>
+              <span class="flex items-center gap-1.5"><strong class="text-limevolt">✓</strong> <span data-i18n="privacy.f2">Без телеметрии</span></span>
+              <span class="flex items-center gap-1.5"><strong class="text-limevolt">✓</strong> <span data-i18n="privacy.f3">Сохранение после перезагрузки</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details class="glass-box mt-5 rounded-2xl p-6">
+        <summary class="cursor-pointer font-display text-lg font-bold txt-light flex items-center justify-between gap-4">
+          <span data-i18n="prevVer.title">Предыдущие версии</span>
+          <span class="font-mono text-xs text-limevolt" data-i18n="prevVer.badge">История изменений</span>
+        </summary>
+
+        <div class="mt-5 space-y-4 border-t border-white/[0.08] pt-4">
+          <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
+            <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v184Title">Версия 1.8.4</div>
+            <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
+              <li data-i18n="prevVer.v184_1">Улучшена стабильность при длительных сменах и переключении режимов паузы.</li>
+              <li data-i18n="prevVer.v184_2">Обновлены иконки в панели управления и улучшена читаемость счётчиков.</li>
+              <li data-i18n="prevVer.v184_3">Исправлено сохранение позиции окна на конфигурациях с двумя мониторами.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
+            <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v183Title">Версия 1.8.3</div>
+            <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
+              <li data-i18n="prevVer.v183_1">Добавлены дополнительные настройки прозрачности и цветовых акцентов HUD.</li>
+              <li data-i18n="prevVer.v183_2">Ускорен отклик горячих клавиш при работе поверх браузера и тикет-систем.</li>
+              <li data-i18n="prevVer.v183_3">Повышена точность расчёта темпа обработки тикетов за час.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
+            <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v182Title">Версия 1.8.2</div>
+            <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
+              <li data-i18n="prevVer.v182_1">Доработан список автозапуска рабочих программ при старте TFO.</li>
+              <li data-i18n="prevVer.v182_2">Улучшена работа встроенного блокнота и автосохранение заметок.</li>
+              <li data-i18n="prevVer.v182_3">Мелкие исправления интерфейса и снижение нагрузки на CPU.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="page-faq" class="hidden relative z-10 mx-auto max-w-5xl px-5 py-12 min-h-[75vh]">
+    <button type="button" onclick="navigatePage('home')" class="btn-ghost mb-6 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer">
+      <span data-i18n="common.backHome">← На главную</span>
+    </button>
+
+    <div class="max-w-2xl">
+      <div class="font-mono text-xs font-bold uppercase tracking-widest text-limevolt" data-i18n="faq.kicker">ВОПРОСЫ И ОТВЕТЫ</div>
+      <h1 class="mt-2 font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]" data-i18n="faq.title">FAQ</h1>
+      <p class="mt-2 text-sm txt-soft" data-i18n="faq.subtitle">Частые вопросы по запуску, лицензиям, сохранению смены и работе утилиты.</p>
+    </div>
+
+    <div class="mt-8 space-y-3">
+      <details class="glass-box rounded-2xl p-5" open>
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q1">Нужна ли установка?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a1">Нет: распаковываешь архив в любую папку и работаешь без засорения системы и лишних служб.</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q2">Как работают лицензии по часам и безлимит?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a2">Есть пакеты на 100, 300, 500 и 1000 часов, а также вариант Безлимит. Можно подобрать формат под свой график и нагрузку.</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q3">Куда сохраняются данные, заметки и логи смены?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a3">Строго локально на твоём ПК. Прогресс смены сохраняется автоматически при перезагрузке или выключении компьютера до нажатия «Новая смена».</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q4">Сильно ли нагружает компьютер?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a4">Практически не нагружает — меньше 0,01% CPU. Можно спокойно держать открытым всю смену рядом с рабочими окнами.</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q5">Почему Windows или macOS могут выдать предупреждение при запуске?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a5">Вирусов нет. Для независимых утилит без дорогого коммерческого сертификата система иногда показывает стандартное предупреждение. На странице Download есть пошаговая подсказка для Windows и macOS.</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q6">Можно ли перенести программу на другой ПК или флешку?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a6">Да, программа не требует сложной установки, поэтому папку с TFO удобно переносить и держать под рукой.</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q7">Как работают встроенный блокнот и автозапуск программ?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a7">Блокнот позволяет быстро фиксировать заметки и учёт по тикетам прямо в рабочем процессе, а автозапуск помогает поднимать нужные программы по кнопке или при старте TFO.</p>
+      </details>
+
+      <details class="glass-box rounded-2xl p-5">
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q8">Что будет с настройками при выходе новой версии?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a8">Локальные настройки и пользовательские данные хранятся отдельно от исполняемого файла, поэтому обновляться можно без потери привычной конфигурации.</p>
+      </details>
+    </div>
+  </section>
+
+  <div id="buy-modal" onclick="if(event.target===this) closeBuyModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
+    <div class="glass-box w-full max-w-md rounded-3xl border-limevolt/40 p-6 sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-limevolt" data-i18n="modal.kicker">ОФОРМЛЕНИЕ КЛЮЧА</div>
+          <h3 id="buy-modal-title" class="mt-1 font-display text-2xl font-bold txt-light">Безлимит — $11.99</h3>
+        </div>
+        <button type="button" onclick="closeBuyModal()" data-i18n-aria="modal.closeAria" aria-label="Закрыть окно" class="btn-ghost rounded-lg px-2.5 py-1 text-sm cursor-pointer">✕</button>
+      </div>
+
+      <p class="mt-3 text-sm leading-relaxed txt-soft" data-i18n="modal.desc">
+        Автоматическая оплата на сайте скоро появится. Пока получить ключ можно напрямую по почте — напишите выбранный тариф и отправьте запрос.
+      </p>
+
+      <div class="mt-4 rounded-xl border border-white/10 bg-black/50 p-3.5">
+        <div class="font-mono text-[11px] uppercase txt-muted" data-i18n="modal.emailLabel">Почта для связи:</div>
+        <div class="mt-1 flex items-center justify-between gap-2">
+          <span id="buy-email-text" class="font-mono text-sm font-bold text-limevolt select-all">TicketsFlowOne@proton.me</span>
+          <button type="button" id="copy-email-btn" onclick="copyContactEmail()" data-i18n="modal.copy" class="btn-ghost rounded-lg px-3 py-1.5 font-mono text-xs cursor-pointer">
+            Скопировать
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2.5 sm:flex-row">
+        <a id="buy-mailto-link" href="#" data-i18n="modal.writeEmail" class="btn-lime flex-1 rounded-xl py-3 text-center font-hud text-sm font-bold">
+          Написать на почту
+        </a>
+        <button type="button" onclick="closeBuyModal()" data-i18n="modal.close" class="btn-ghost rounded-xl px-5 py-3 font-hud text-sm font-bold cursor-pointer">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="relative z-10 border-t border-white/[0.07] py-7 text-center text-xs txt-muted">
+    TicketsFlowOne (TFO) • TicketsFlowOne@proton.me
+  </footer>
+
+  <script>
+    const CONTACT_EMAIL = 'TicketsFlowOne@proton.me';
+    const LANG_STORAGE_KEY = 'tfo_site_lang';
+    const WIN_DOWNLOAD_URL = 'https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.5/TicketsFlowOne_1.8.5.zip';
+
+    const TRANSLATIONS = {
+      ru: {
+        pageTitle: 'TicketsFlowOne (TFO)',
+        'nav.why': 'Почему TFO?',
+        'nav.licenses': 'Лицензии',
+        'nav.download': 'Download',
+        'nav.faq': 'FAQ',
+        'cta.downloadFree': 'Скачать бесплатно',
+        'common.backHome': '← На главную',
+
+        'hero.badge': 'Персональный HUD для специалиста',
+        'hero.titleLine1': 'Полный контроль',
+        'hero.titleLine2': 'над каждой сменой.',
+        'hero.subtitle': 'Персональный HUD для контроля смены: счётчик тикетов, таймер активной заявки, паузы и простои, темп, цель смены, автозапуск программ и встроенный блокнот — всё под рукой в одном инструменте.',
+
+        'pills.p1': '100% Portable — без установки',
+        'pills.p2': 'Поверх всех рабочих окон',
+        'pills.p3': '< 0,01% нагрузка на CPU',
+        'pills.p4': '100% локально на ПК',
+        'pills.p5': 'Автозапуск программ',
+        'pills.p6': 'Работает без интернета',
+        'pills.p7': 'Настраивается под вас',
+        'pills.p8': 'Учёт пауз и простоев',
+
+        'video.pause': '⏸ Пауза',
+        'video.play': '▶ Пуск',
+        'video.soundOff': '🔇 Звук выкл',
+        'video.soundOn': '🔊 Звук вкл',
+        'video.volumeAria': 'Громкость видео',
+
+        'why.kicker': 'ВОЗМОЖНОСТИ',
+        'why.title': 'Почему TFO?',
+        'why.subtitle': 'Твой главный HUD для работы с тикетами: всё нужное под рукой, всё важное на виду.',
+        'why.c1Title': 'Счётчик заявок',
+        'why.c1Desc': 'Удобно ведите счёт обработанным тикетам за смену.',
+        'why.c2Title': 'Ваш интерфейс — ваши правила',
+        'why.c2Desc': 'Настраивайте оформление, прозрачность и положение HUD, создавая комфортное рабочее пространство под себя.',
+        'why.c3Title': 'Автоматическое сохранение',
+        'why.c3Desc': 'Все настройки и текущий прогресс смены сохраняются автоматически. Даже после перезагрузки компьютера вы продолжите работу с того же места — пока не начнёте новую смену.',
+        'why.c4Title': 'Умный учёт рабочего времени',
+        'why.c4Desc': 'Фиксируйте отвлечения, технические простои и другие паузы отдельно от активной работы. Получайте объективную картину рабочего времени.',
+        'why.c5Title': 'Контроль темпа и целей',
+        'why.c5Desc': 'Отслеживайте текущую скорость обработки тикетов, сравнивайте её с целевым показателем и сразу видите, сколько осталось до выполнения нормы и когда цель будет достигнута.',
+        'why.c6Title': 'Таймер заявки',
+        'why.c6Desc': 'Следите за временем активной заявки в реальном времени.',
+        'why.c7Title': 'Автозапуск программ',
+        'why.c7Desc': 'Добавляйте необходимые рабочие приложения и запускайте их вручную по кнопке или автоматически при старте TFO.',
+        'why.c8Title': 'Встроенный блокнот',
+        'why.c8Desc': 'Удобный блокнот для учёта тикетов и рабочих заметок всегда под рукой — без лишних окон.',
+        'why.c9Title': 'Всё под рукой и перед глазами',
+        'why.c9Desc': 'Никаких громоздких таблиц и лишних вкладок. Все ключевые инструменты и показатели собраны в одном компактном интерфейсе.',
+
+        'cases.kicker': 'НЕ ТОЛЬКО ДЛЯ ТИКЕТОВ',
+        'cases.title': 'Сферы применения',
+        'cases.u1Title': 'Служба поддержки',
+        'cases.u1Desc': 'Тикеты и Helpdesk: контроль нормы, времени на обращение, пауз и темпа смены.',
+        'cases.u2Title': 'Модерация и Anti-Fraud / KYC',
+        'cases.u2Desc': 'Проверка анкет, документов, жалоб и операций по сменной норме с учётом времени.',
+        'cases.u3Title': 'Продажи и звонки',
+        'cases.u3Desc': 'Учёт звонков, касаний и лидов с разделением активной работы и перерывов.',
+        'cases.u4Title': 'Потоковые задачи',
+        'cases.u4Desc': 'Рекрутинг, QA, разметка данных и любые повторяющиеся задачи с личной целью на день.',
+
+        'bottomCta.title': 'Готовы взять смену под контроль?',
+        'bottomCta.subtitle': 'Без установки. Без аккаунта. Без облака.',
+
+        'licenses.kicker': 'ЛИЦЕНЗИИ',
+        'licenses.title': 'Пакеты часов и безлимит',
+        'licenses.subtitle': 'Выбирайте формат под свой график: пакеты часов или полный безлимит без ограничений.',
+        'licenses.badge': 'Оформление ключа',
+        'licenses.p1Tag': 'СТАРТОВЫЙ',
+        'licenses.p1Title': '100 часов',
+        'licenses.p1Desc': 'Чтобы спокойно проверить TFO в реальных сменах.',
+        'licenses.p2Tag': 'БАЗОВЫЙ',
+        'licenses.p2Title': '300 часов',
+        'licenses.p2Desc': 'Удобный объём часов для регулярных рабочих смен.',
+        'licenses.p3Tag': 'РАСШИРЕННЫЙ',
+        'licenses.p3Title': '500 часов',
+        'licenses.p3Desc': 'Хороший запас часов без частых продлений.',
+        'licenses.p4Tag': 'БОЛЬШОЙ ЗАПАС',
+        'licenses.p4Title': '1000 часов',
+        'licenses.p4Desc': 'Выгодный пакет для плотной работы, когда безлимит не нужен.',
+        'licenses.unlimTag': 'БЕЗ ОГРАНИЧЕНИЙ ПО ЧАСАМ',
+        'licenses.unlimTitle': 'Безлимит',
+        'licenses.unlimDesc': 'Полный доступ к TicketsFlowOne без учёта часов и остатков. Подходит тем, кто работает сменами регулярно и хочет просто открыть программу и работать.',
+        'licenses.buy': 'Купить',
+
+        'download.currentVer': 'Актуальная версия • v1.8.5',
+        'download.subtitle': 'Переключите платформу, посмотрите подсказку по запуску и скачайте архив.',
+        'download.tabWin': 'Windows 10/11 x64',
+        'download.tabMac': 'macOS',
+        'download.whatsNewSummary': 'Что нового в актуальной версии v1.8.5',
+        'download.wn1': 'Улучшена стабильность автосохранения прогресса смены и состояния таймеров при перезагрузке ПК.',
+        'download.wn2': 'Оптимизирована отрисовка компактного HUD поверх полноэкранных и многооконных рабочих пространств.',
+        'download.wn3': 'Доработана работа встроенного блокнота и быстрый запуск закреплённых рабочих программ.',
+        'download.winTitle': 'Windows 10/11 x64 — как запустить, если система ругается',
+        'download.winDesc': 'Вирусов внутри нет. На новые или неподписанные сертификатом утилиты Windows SmartScreen или антивирус могут реагировать предупреждением. Если появится окно «Windows защитила ваш ПК» — нажмите <strong class="txt-light">«Подробнее»</strong> и затем <strong class="txt-light">«Выполнить в любом случае»</strong>. Если антивирус блокирует файл — добавьте папку с программой в исключения.',
+        'download.winBtn': 'Скачать для Windows 10/11 x64',
+        'download.macTitle': 'macOS — как разрешить запуск приложения',
+        'download.macDesc': 'Вирусов внутри нет. Если macOS пишет, что приложение нельзя открыть или разработчик не проверен, нажмите правой кнопкой мыши (или <strong class="txt-light">Control + клик</strong>) по файлу, выберите <strong class="txt-light">«Открыть»</strong> и подтвердите запуск — либо разрешите его в <strong class="txt-light">Системные настройки — Конфиденциальность и безопасность</strong>.',
+        'download.macBtn': 'Скачать для macOS',
+        'download.alertWin': 'Сюда подставим прямую ссылку на релиз Windows 10/11 x64',
+        'download.alertMac': 'Сюда подставим прямую ссылку на релиз macOS',
+
+        'quickStart.title': 'Быстрый старт',
+        'quickStart.s1Title': 'Скачайте в любую папку и запустите',
+        'quickStart.s1Desc': 'Распакуйте архив в любую удобную папку и запустите без установки.',
+        'quickStart.s2Title': 'Настройте HUD',
+        'quickStart.s2Desc': 'Выберите метрики, цвета, цель смены и программы для автозапуска.',
+        'quickStart.s3Title': 'Начните смену',
+        'quickStart.s3Desc': 'Нажмите «Новая смена» — TFO начнёт считать заявки и время.',
+
+        'privacy.title': 'Ваши данные остаются у вас',
+        'privacy.desc': 'TFO работает полностью локально: статистика хранится только на вашем ПК, никуда не отправляется и не требует интернета.',
+        'privacy.f1': 'Без облака и аккаунтов',
+        'privacy.f2': 'Без телеметрии',
+        'privacy.f3': 'Сохранение после перезагрузки',
+
+        'prevVer.title': 'Предыдущие версии',
+        'prevVer.badge': 'История изменений',
+        'prevVer.v184Title': 'Версия 1.8.4',
+        'prevVer.v184_1': 'Улучшена стабильность при длительных сменах и переключении режимов паузы.',
+        'prevVer.v184_2': 'Обновлены иконки в панели управления и улучшена читаемость счётчиков.',
+        'prevVer.v184_3': 'Исправлено сохранение позиции окна на конфигурациях с двумя мониторами.',
+        'prevVer.v183Title': 'Версия 1.8.3',
+        'prevVer.v183_1': 'Добавлены дополнительные настройки прозрачности и цветовых акцентов HUD.',
+        'prevVer.v183_2': 'Ускорен отклик горячих клавиш при работе поверх браузера и тикет-систем.',
+        'prevVer.v183_3': 'Повышена точность расчёта темпа обработки тикетов за час.',
+        'prevVer.v182Title': 'Версия 1.8.2',
+        'prevVer.v182_1': 'Доработан список автозапуска рабочих программ при старте TFO.',
+        'prevVer.v182_2': 'Улучшена работа встроенного блокнота и автосохранение заметок.',
+        'prevVer.v182_3': 'Мелкие исправления интерфейса и снижение нагрузки на CPU.',
+
+        'faq.kicker': 'ВОПРОСЫ И ОТВЕТЫ',
+        'faq.title': 'FAQ',
+        'faq.subtitle': 'Частые вопросы по запуску, лицензиям, сохранению смены и работе утилиты.',
+        'faq.q1': 'Нужна ли установка?',
+        'faq.a1': 'Нет: распаковываешь архив в любую папку и работаешь без засорения системы и лишних служб.',
+        'faq.q2': 'Как работают лицензии по часам и безлимит?',
+        'faq.a2': 'Есть пакеты на 100, 300, 500 и 1000 часов, а также вариант Безлимит. Можно подобрать формат под свой график и нагрузку.',
+        'faq.q3': 'Куда сохраняются данные, заметки и логи смены?',
+        'faq.a3': 'Строго локально на твоём ПК. Прогресс смены сохраняется автоматически при перезагрузке или выключении компьютера до нажатия «Новая смена».',
+        'faq.q4': 'Сильно ли нагружает компьютер?',
+        'faq.a4': 'Практически не нагружает — меньше 0,01% CPU. Можно спокойно держать открытым всю смену рядом с рабочими окнами.',
+        'faq.q5': 'Почему Windows или macOS могут выдать предупреждение при запуске?',
+        'faq.a5': 'Вирусов нет. Для независимых утилит без дорогого коммерческого сертификата система иногда показывает стандартное предупреждение. На странице Download есть пошаговая подсказка для Windows и macOS.',
+        'faq.q6': 'Можно ли перенести программу на другой ПК или флешку?',
+        'faq.a6': 'Да, программа не требует сложной установки, поэтому папку с TFO удобно переносить и держать под рукой.',
+        'faq.q7': 'Как работают встроенный блокнот и автозапуск программ?',
+        'faq.a7': 'Блокнот позволяет быстро фиксировать заметки и учёт по тикетам прямо в рабочем процессе, а автозапуск помогает поднимать нужные программы по кнопке или при старте TFO.',
+        'faq.q8': 'Что будет с настройками при выходе новой версии?',
+        'faq.a8': 'Локальные настройки и пользовательские данные хранятся отдельно от исполняемого файла, поэтому обновляться можно без потери привычной конфигурации.',
+
+        'modal.kicker': 'ОФОРМЛЕНИЕ КЛЮЧА',
+        'modal.closeAria': 'Закрыть окно',
+        'modal.desc': 'Автоматическая оплата на сайте скоро появится. Пока получить ключ можно напрямую по почте — напишите выбранный тариф и отправьте запрос.',
+        'modal.emailLabel': 'Почта для связи:',
+        'modal.copy': 'Скопировать',
+        'modal.copied': 'Скопировано ✓',
+        'modal.writeEmail': 'Написать на почту',
+        'modal.close': 'Закрыть',
+        'modal.mailSubject': (plan, price) => `TicketsFlowOne — лицензия: ${plan} (${price})`,
+        'modal.mailBody': (plan, price) => `Здравствуйте!\nХочу оформить ключ TicketsFlowOne:\nТариф: ${plan} (${price})\nПлатформа (Windows / macOS): `,
+
+        'plans.p1': '100 часов',
+        'plans.p2': '300 часов',
+        'plans.p3': '500 часов',
+        'plans.p4': '1000 часов',
+        'plans.unlim': 'Безлимит',
+      },
+
+      en: {
+        pageTitle: 'TicketsFlowOne (TFO)',
+        'nav.why': 'Why TFO?',
+        'nav.licenses': 'Licenses',
+        'nav.download': 'Download',
+        'nav.faq': 'FAQ',
+        'cta.downloadFree': 'Download for free',
+        'common.backHome': '← Back to home',
+
+        'hero.badge': 'Personal specialist HUD',
+        'hero.titleLine1': 'Full control',
+        'hero.titleLine2': 'over every shift.',
+        'hero.subtitle': 'Personal shift control HUD: ticket counter, active ticket timer, breaks and idle time, pace, shift goal, app auto-launch, and a built-in notepad — all at hand in one tool.',
+
+        'pills.p1': '100% Portable — no installation',
+        'pills.p2': 'Always on top of work windows',
+        'pills.p3': '< 0.01% CPU load',
+        'pills.p4': '100% local on your PC',
+        'pills.p5': 'App auto-launch',
+        'pills.p6': 'Works offline',
+        'pills.p7': 'Customizable to your workflow',
+        'pills.p8': 'Breaks and idle tracking',
+
+        'video.pause': '⏸ Pause',
+        'video.play': '▶ Play',
+        'video.soundOff': '🔇 Sound off',
+        'video.soundOn': '🔊 Sound on',
+        'video.volumeAria': 'Video volume',
+
+        'why.kicker': 'FEATURES',
+        'why.title': 'Why TFO?',
+        'why.subtitle': 'Your main HUD for handling tickets: everything you need at hand, everything important in view.',
+        'why.c1Title': 'Ticket counter',
+        'why.c1Desc': 'Easily track tickets processed during your shift.',
+        'why.c2Title': 'Your interface — your rules',
+        'why.c2Desc': 'Customize styling, opacity, and HUD position to create a comfortable workspace tailored to you.',
+        'why.c3Title': 'Automatic saving',
+        'why.c3Desc': 'All settings and current shift progress are saved automatically. Even after a PC restart, you pick up right where you left off — until you start a new shift.',
+        'why.c4Title': 'Smart working time tracking',
+        'why.c4Desc': 'Log distractions, technical idle time, and other breaks separately from active work. Get an objective picture of your working time.',
+        'why.c5Title': 'Pace and goal control',
+        'why.c5Desc': 'Track your current ticket processing speed, compare it against your target, and immediately see how many remain to hit quota and when the goal will be reached.',
+        'why.c6Title': 'Ticket timer',
+        'why.c6Desc': 'Monitor active ticket duration in real time.',
+        'why.c7Title': 'App auto-launch',
+        'why.c7Desc': 'Add required work applications and launch them manually with a button or automatically when TFO starts.',
+        'why.c8Title': 'Built-in notepad',
+        'why.c8Desc': 'A convenient notepad for ticket tracking and work notes always at hand — with no extra windows.',
+        'why.c9Title': 'Everything at hand and in sight',
+        'why.c9Desc': 'No bulky spreadsheets or extra tabs. All key tools and metrics come together in one compact interface.',
+
+        'cases.kicker': 'NOT JUST FOR TICKETS',
+        'cases.title': 'Use cases',
+        'cases.u1Title': 'Customer support',
+        'cases.u1Desc': 'Tickets and Helpdesk: quota control, handling time, breaks, and shift pace.',
+        'cases.u2Title': 'Moderation and Anti-Fraud / KYC',
+        'cases.u2Desc': 'Reviewing profiles, documents, reports, and transactions against shift targets with time tracking.',
+        'cases.u3Title': 'Sales and calls',
+        'cases.u3Desc': 'Tracking calls, outreach, and leads while separating active work from breaks.',
+        'cases.u4Title': 'High-throughput tasks',
+        'cases.u4Desc': 'Recruiting, QA, data labeling, and any recurring tasks with a personal daily target.',
+
+        'bottomCta.title': 'Ready to put your shift under control?',
+        'bottomCta.subtitle': 'No installation. No account. No cloud.',
+
+        'licenses.kicker': 'LICENSES',
+        'licenses.title': 'Hour packs and unlimited',
+        'licenses.subtitle': 'Choose the format that fits your schedule: hour packs or full unlimited access without limits.',
+        'licenses.badge': 'Key request',
+        'licenses.p1Tag': 'STARTER',
+        'licenses.p1Title': '100 hours',
+        'licenses.p1Desc': 'To comfortably test TFO across real shifts.',
+        'licenses.p2Tag': 'BASIC',
+        'licenses.p2Title': '300 hours',
+        'licenses.p2Desc': 'A convenient hour allowance for regular work shifts.',
+        'licenses.p3Tag': 'EXTENDED',
+        'licenses.p3Title': '500 hours',
+        'licenses.p3Desc': 'A solid hour reserve without frequent renewals.',
+        'licenses.p4Tag': 'LARGE RESERVE',
+        'licenses.p4Title': '1000 hours',
+        'licenses.p4Desc': 'A cost-effective pack for heavy workloads when unlimited is not needed.',
+        'licenses.unlimTag': 'NO HOUR LIMITS',
+        'licenses.unlimTitle': 'Unlimited',
+        'licenses.unlimDesc': 'Full access to TicketsFlowOne with no hour tracking or remaining balance. Ideal for those working regular shifts who just want to open the app and work.',
+        'licenses.buy': 'Buy',
+
+        'download.currentVer': 'Latest version • v1.8.5',
+        'download.subtitle': 'Switch your platform, check the launch tip, and download the archive.',
+        'download.tabWin': 'Windows 10/11 x64',
+        'download.tabMac': 'macOS',
+        'download.whatsNewSummary': "What's new in v1.8.5",
+        'download.wn1': 'Improved reliability of automatic shift progress and timer state saving across PC restarts.',
+        'download.wn2': 'Optimized compact HUD rendering over fullscreen and multi-window workspaces.',
+        'download.wn3': 'Refined built-in notepad behavior and quick launch of pinned work apps.',
+        'download.winTitle': 'Windows 10/11 x64 — how to launch if the system warns you',
+        'download.winDesc': 'There are no viruses inside. Windows SmartScreen or your antivirus may show a warning for new utilities without a commercial code-signing certificate. If «Windows protected your PC» appears, click <strong class="txt-light">«More info»</strong> and then <strong class="txt-light">«Run anyway»</strong>. If your antivirus blocks the file, add the program folder to exclusions.',
+        'download.winBtn': 'Download for Windows 10/11 x64',
+        'download.macTitle': 'macOS — how to allow opening the app',
+        'download.macDesc': 'There are no viruses inside. If macOS says the app cannot be opened or the developer cannot be verified, right-click (or <strong class="txt-light">Control + click</strong>) the file, choose <strong class="txt-light">«Open»</strong> and confirm — or allow it in <strong class="txt-light">System Settings — Privacy & Security</strong>.',
+        'download.macBtn': 'Download for macOS',
+        'download.alertWin': 'Direct download link for Windows 10/11 x64 will be placed here',
+        'download.alertMac': 'Direct download link for macOS will be placed here',
+
+        'quickStart.title': 'Quick start',
+        'quickStart.s1Title': 'Download to any folder and run',
+        'quickStart.s1Desc': 'Extract the archive into any convenient folder and run it without installation.',
+        'quickStart.s2Title': 'Configure your HUD',
+        'quickStart.s2Desc': 'Choose metrics, colors, shift goal, and apps for auto-launch.',
+        'quickStart.s3Title': 'Start your shift',
+        'quickStart.s3Desc': 'Click «New shift» — TFO will start counting tickets and time.',
+
+        'privacy.title': 'Your data stays with you',
+        'privacy.desc': 'TFO runs completely locally: statistics are stored only on your PC, never sent anywhere, and do not require an internet connection.',
+        'privacy.f1': 'No cloud and no accounts',
+        'privacy.f2': 'No telemetry',
+        'privacy.f3': 'Saved across restarts',
+
+        'prevVer.title': 'Previous versions',
+        'prevVer.badge': 'Changelog',
+        'prevVer.v184Title': 'Version 1.8.4',
+        'prevVer.v184_1': 'Improved stability during long shifts and when switching pause modes.',
+        'prevVer.v184_2': 'Updated control bar icons and improved counter readability.',
+        'prevVer.v184_3': 'Fixed window position persistence on dual-monitor setups.',
+        'prevVer.v183Title': 'Version 1.8.3',
+        'prevVer.v183_1': 'Added extra HUD transparency and accent color settings.',
+        'prevVer.v183_2': 'Faster hotkey response over browsers and ticket systems.',
+        'prevVer.v183_3': 'Improved hourly ticket pace calculation accuracy.',
+        'prevVer.v182Title': 'Version 1.8.2',
+        'prevVer.v182_1': 'Refined the work app auto-launch list on TFO startup.',
+        'prevVer.v182_2': 'Improved built-in notepad workflow and automatic note saving.',
+        'prevVer.v182_3': 'Minor UI fixes and lower CPU overhead.',
+
+        'faq.kicker': 'QUESTIONS AND ANSWERS',
+        'faq.title': 'FAQ',
+        'faq.subtitle': 'Common questions about launching, licenses, shift saving, and how the utility works.',
+        'faq.q1': 'Is installation required?',
+        'faq.a1': 'No: extract the archive into any folder and work without cluttering the system or running extra services.',
+        'faq.q2': 'How do hour licenses and Unlimited work?',
+        'faq.a2': 'There are 100, 300, 500, and 1000 hour packs, as well as the Unlimited option. Pick the format that matches your schedule and workload.',
+        'faq.q3': 'Where are data, notes, and shift logs saved?',
+        'faq.a3': 'Strictly locally on your PC. Shift progress is saved automatically when restarting or shutting down your computer until you click «New shift».',
+        'faq.q4': 'Does it put heavy load on the computer?',
+        'faq.a4': 'Almost none — under 0.01% CPU. You can keep it open throughout the entire shift alongside your work windows.',
+        'faq.q5': 'Why might Windows or macOS show a warning on launch?',
+        'faq.a5': 'There are no viruses. For independent utilities without an expensive commercial certificate, the OS sometimes shows a standard warning. The Download page has step-by-step instructions for Windows and macOS.',
+        'faq.q6': 'Can I move the program to another PC or USB drive?',
+        'faq.a6': 'Yes, the program requires no complex installation, so you can easily move the TFO folder and keep it handy.',
+        'faq.q7': 'How do the built-in notepad and app auto-launch work?',
+        'faq.a7': 'The notepad lets you quickly record notes and ticket logs right during your workflow, while auto-launch helps open required apps via a button or when TFO starts.',
+        'faq.q8': 'What happens to settings when a new version comes out?',
+        'faq.a8': 'Local settings and user data are stored separately from the executable, so you can update without losing your preferred configuration.',
+
+        'modal.kicker': 'KEY REQUEST',
+        'modal.closeAria': 'Close window',
+        'modal.desc': 'Automated checkout on the website is coming soon. For now, you can request a key directly by email — specify your chosen plan and send your request.',
+        'modal.emailLabel': 'Contact email:',
+        'modal.copy': 'Copy',
+        'modal.copied': 'Copied ✓',
+        'modal.writeEmail': 'Send email',
+        'modal.close': 'Close',
+        'modal.mailSubject': (plan, price) => `TicketsFlowOne — license: ${plan} (${price})`,
+        'modal.mailBody': (plan, price) => `Hello!\nI would like to request a TicketsFlowOne key:\nPlan: ${plan} (${price})\nPlatform (Windows / macOS): `,
+
+        'plans.p1': '100 hours',
+        'plans.p2': '300 hours',
+        'plans.p3': '500 hours',
+        'plans.p4': '1000 hours',
+        'plans.unlim': 'Unlimited',
+      },
+
+      uk: {
+        pageTitle: 'TicketsFlowOne (TFO)',
+        'nav.why': 'Чому TFO?',
+        'nav.licenses': 'Ліцензії',
+        'nav.download': 'Download',
+        'nav.faq': 'FAQ',
+        'cta.downloadFree': 'Завантажити безкоштовно',
+        'common.backHome': '← На головну',
+
+        'hero.badge': 'Персональний HUD для спеціаліста',
+        'hero.titleLine1': 'Повний контроль',
+        'hero.titleLine2': 'над кожною зміною.',
+        'hero.subtitle': 'Персональний HUD для контролю зміни: лічильник тікетів, таймер активної заявки, паузи та простої, темп, ціль зміни, автозапуск програм і вбудований блокнот — усе під рукою в одному інструменті.',
+
+        'pills.p1': '100% Portable — без встановлення',
+        'pills.p2': 'Поверх усіх робочих вікон',
+        'pills.p3': '< 0,01% навантаження на CPU',
+        'pills.p4': '100% локально на ПК',
+        'pills.p5': 'Автозапуск програм',
+        'pills.p6': 'Працює без інтернету',
+        'pills.p7': 'Налаштовується під вас',
+        'pills.p8': 'Облік пауз і простоїв',
+
+        'video.pause': '⏸ Пауза',
+        'video.play': '▶ Пуск',
+        'video.soundOff': '🔇 Звук вимк',
+        'video.soundOn': '🔊 Звук увімк',
+        'video.volumeAria': 'Гучність відео',
+
+        'why.kicker': 'МОЖЛИВОСТІ',
+        'why.title': 'Чому TFO?',
+        'why.subtitle': 'Твій головний HUD для роботи з тікетами: усе потрібне під рукою, усе важливе на виду.',
+        'why.c1Title': 'Лічильник заявок',
+        'why.c1Desc': 'Зручно ведіть облік опрацьованих тікетів за зміну.',
+        'why.c2Title': 'Ваш інтерфейс — ваші правила',
+        'why.c2Desc': 'Налаштовуйте оформлення, прозорість і положення HUD, створюючи комфортний робочий простір під себе.',
+        'why.c3Title': 'Автоматичне збереження',
+        'why.c3Desc': 'Усі налаштування та поточний прогрес зміни зберігаються автоматично. Навіть після перезавантаження комп’ютера ви продовжите роботу з того самого місця — поки не почнете нову зміну.',
+        'why.c4Title': 'Розумний облік робочого часу',
+        'why.c4Desc': 'Фіксуйте відволікання, технічні простої та інші паузи окремо від активної роботи. Отримуйте об’єктивну картину робочого часу.',
+        'why.c5Title': 'Контроль темпу та цілей',
+        'why.c5Desc': 'Відстежуйте поточну швидкість обробки тікетів, порівнюйте її з цільовим показником і одразу бачте, скільки залишилося до виконання норми та коли ціль буде досягнута.',
+        'why.c6Title': 'Таймер заявки',
+        'why.c6Desc': 'Слідкуйте за часом активної заявки в реальному часі.',
+        'why.c7Title': 'Автозапуск програм',
+        'why.c7Desc': 'Додавайте потрібні робочі програми та запускайте їх вручну за кнопкою або автоматично під час старту TFO.',
+        'why.c8Title': 'Вбудований блокнот',
+        'why.c8Desc': 'Зручний блокнот для обліку тікетів і робочих нотаток завжди під рукою — без зайвих вікон.',
+        'why.c9Title': 'Усе під рукою та перед очима',
+        'why.c9Desc': 'Жодних громіздких таблиць і зайвих вкладок. Усі ключові інструменти й показники зібрані в одному компактному інтерфейсі.',
+
+        'cases.kicker': 'НЕ ТІЛЬКИ ДЛЯ ТІКЕТІВ',
+        'cases.title': 'Сфери застосування',
+        'cases.u1Title': 'Служба підтримки',
+        'cases.u1Desc': 'Тікети та Helpdesk: контроль норми, часу на звернення, пауз і темпу зміни.',
+        'cases.u2Title': 'Модерація та Anti-Fraud / KYC',
+        'cases.u2Desc': 'Перевірка анкет, документів, скарг та операцій за змінною нормою з урахуванням часу.',
+        'cases.u3Title': 'Продажі та дзвінки',
+        'cases.u3Desc': 'Облік дзвінків, торкань і лідів із поділом активної роботи та перерв.',
+        'cases.u4Title': 'Потокові задачі',
+        'cases.u4Desc': 'Рекрутинг, QA, розмітка даних та будь-які повторювані задачі з особистою ціллю на день.',
+
+        'bottomCta.title': 'Готові взяти зміну під контроль?',
+        'bottomCta.subtitle': 'Без встановлення. Без акаунта. Без хмари.',
+
+        'licenses.kicker': 'ЛІЦЕНЗІЇ',
+        'licenses.title': 'Пакети годин і безліміт',
+        'licenses.subtitle': 'Обирайте формат під свій графік: пакети годин або повний безліміт без обмежень.',
+        'licenses.badge': 'Оформлення ключа',
+        'licenses.p1Tag': 'СТАРТОВИЙ',
+        'licenses.p1Title': '100 годин',
+        'licenses.p1Desc': 'Щоб спокійно перевірити TFO у реальних змінах.',
+        'licenses.p2Tag': 'БАЗОВИЙ',
+        'licenses.p2Title': '300 годин',
+        'licenses.p2Desc': 'Зручний обсяг годин для регулярних робочих змін.',
+        'licenses.p3Tag': 'РОЗШИРЕНИЙ',
+        'licenses.p3Title': '500 годин',
+        'licenses.p3Desc': 'Хороший запас годин без частих продовжень.',
+        'licenses.p4Tag': 'ВЕЛИКИЙ ЗАПАС',
+        'licenses.p4Title': '1000 годин',
+        'licenses.p4Desc': 'Вигідний пакет для щільної роботи, коли безліміт не потрібен.',
+        'licenses.unlimTag': 'БЕЗ ОБМЕЖЕНЬ ЗА ГОДИНАМИ',
+        'licenses.unlimTitle': 'Безліміт',
+        'licenses.unlimDesc': 'Повний доступ до TicketsFlowOne без обліку годин і залишків. Підходить тим, хто працює змінами регулярно і хоче просто відкрити програму та працювати.',
+        'licenses.buy': 'Купити',
+
+        'download.currentVer': 'Актуальна версія • v1.8.5',
+        'download.subtitle': 'Перемкніть платформу, перегляньте підказку щодо запуску та завантажте архів.',
+        'download.tabWin': 'Windows 10/11 x64',
+        'download.tabMac': 'macOS',
+        'download.whatsNewSummary': 'Що нового в актуальній версії v1.8.5',
+        'download.wn1': 'Покращено стабільність автозбереження прогресу зміни та стану таймерів під час перезавантаження ПК.',
+        'download.wn2': 'Оптимізовано відмальовування компактного HUD поверх повноекранних і багатооконних робочих просторів.',
+        'download.wn3': 'Доопрацьовано роботу вбудованого блокнота та швидкий запуск закріплених робочих програм.',
+        'download.winTitle': 'Windows 10/11 x64 — як запустити, якщо система попереджає',
+        'download.winDesc': 'Вірусів усередині немає. На нові або непідписані сертифікатом утиліти Windows SmartScreen чи антивірус можуть реагувати попередженням. Якщо з’явиться вікно «Windows захистила ваш ПК» — натисніть <strong class="txt-light">«Докладніше»</strong> і потім <strong class="txt-light">«Виконати в будь-якому разі»</strong>. Якщо антивірус блокує файл — додайте папку з програмою до винятків.',
+        'download.winBtn': 'Завантажити для Windows 10/11 x64',
+        'download.macTitle': 'macOS — як дозволити запуск програми',
+        'download.macDesc': 'Вірусів усередині немає. Якщо macOS пише, що програму не можна відкрити або розробника не перевірено, натисніть правою кнопкою миші (або <strong class="txt-light">Control + клік</strong>) по файлу, виберіть <strong class="txt-light">«Відкрити»</strong> та підтвердьте запуск — або дозвольте її в <strong class="txt-light">Системні параметри — Конфіденційність і безпека</strong>.',
+        'download.macBtn': 'Завантажити для macOS',
+        'download.alertWin': 'Сюди підставимо пряме посилання на реліз Windows 10/11 x64',
+        'download.alertMac': 'Сюди підставимо пряме посилання на реліз macOS',
+
+        'quickStart.title': 'Швидкий старт',
+        'quickStart.s1Title': 'Завантажте в будь-яку папку та запустіть',
+        'quickStart.s1Desc': 'Розпакуйте архів у будь-яку зручну папку та запустіть без встановлення.',
+        'quickStart.s2Title': 'Налаштуйте HUD',
+        'quickStart.s2Desc': 'Оберіть метрики, кольори, ціль зміни та програми для автозапуску.',
+        'quickStart.s3Title': 'Почніть зміну',
+        'quickStart.s3Desc': 'Натисніть «Нова зміна» — TFO почне рахувати заявки та час.',
+
+        'privacy.title': 'Ваші дані залишаються у вас',
+        'privacy.desc': 'TFO працює повністю локально: статистика зберігається лише на вашому ПК, нікуди не надсилається та не потребує інтернету.',
+        'privacy.f1': 'Без хмари та акаунтів',
+        'privacy.f2': 'Без телеметрії',
+        'privacy.f3': 'Збереження після перезавантаження',
+
+        'prevVer.title': 'Попередні версії',
+        'prevVer.badge': 'Історія змін',
+        'prevVer.v184Title': 'Версія 1.8.4',
+        'prevVer.v184_1': 'Покращено стабільність під час тривалих змін і перемикання режимів паузи.',
+        'prevVer.v184_2': 'Оновлено іконки на панелі керування та покращено читабельність лічильників.',
+        'prevVer.v184_3': 'Виправлено збереження позиції вікна на конфігураціях із двома моніторами.',
+        'prevVer.v183Title': 'Версія 1.8.3',
+        'prevVer.v183_1': 'Додано додаткові налаштування прозорості та кольорових акцентів HUD.',
+        'prevVer.v183_2': 'Прискорено відгук гарячих клавіш під час роботи поверх браузера та тікет-систем.',
+        'prevVer.v183_3': 'Підвищено точність розрахунку темпу обробки тікетів за годину.',
+        'prevVer.v182Title': 'Версія 1.8.2',
+        'prevVer.v182_1': 'Доопрацьовано список автозапуску робочих програм під час старту TFO.',
+        'prevVer.v182_2': 'Покращено роботу вбудованого блокнота та автозбереження нотаток.',
+        'prevVer.v182_3': 'Дрібні виправлення інтерфейсу та зниження навантаження на CPU.',
+
+        'faq.kicker': 'ЗАПИТАННЯ ТА ВІДПОВІДІ',
+        'faq.title': 'FAQ',
+        'faq.subtitle': 'Часті запитання щодо запуску, ліцензій, збереження зміни та роботи утиліти.',
+        'faq.q1': 'Чи потрібне встановлення?',
+        'faq.a1': 'Ні: розпаковуєш архів у будь-яку папку та працюєш без засмічення системи й зайвих служб.',
+        'faq.q2': 'Як працюють ліцензії за годинами та безліміт?',
+        'faq.a2': 'Є пакети на 100, 300, 500 і 1000 годин, а також варіант Безліміт. Можна підібрати формат під свій графік і навантаження.',
+        'faq.q3': 'Куди зберігаються дані, нотатки та логи зміни?',
+        'faq.a3': 'Суто локально на твоєму ПК. Прогрес зміни зберігається автоматично під час перезавантаження або вимкнення комп’ютера до натискання «Нова зміна».',
+        'faq.q4': 'Чи сильно навантажує комп’ютер?',
+        'faq.a4': 'Практично не навантажує — менше 0,01% CPU. Можна спокійно тримати відкритим усю зміну поруч із робочими вікнами.',
+        'faq.q5': 'Чому Windows або macOS можуть видати попередження під час запуску?',
+        'faq.a5': 'Вірусів усередині немає. Для незалежних утиліт без дорогого комерційного сертифіката система іноді показує стандартне попередження. На сторінці Download є покрокова підказка для Windows і macOS.',
+        'faq.q6': 'Чи можна перенести програму на інший ПК або флешку?',
+        'faq.a6': 'Так, програма не потребує складного встановлення, тому папку з TFO зручно переносити й тримати під рукою.',
+        'faq.q7': 'Як працюють вбудований блокнот та автозапуск програм?',
+        'faq.a7': 'Блокнот дозволяє швидко фіксувати нотатки й облік за тікетами прямо в робочому процесі, а автозапуск допомагає підіймати потрібні програми за кнопкою або під час старту TFO.',
+        'faq.q8': 'Що буде з налаштуваннями після виходу нової версії?',
+        'faq.a8': 'Локальні налаштування та користувацькі дані зберігаються окремо від виконуваного файлу, тож оновлюватися можна без втрати звичної конфігурації.',
+
+        'modal.kicker': 'ОФОРМЛЕННЯ КЛЮЧА',
+        'modal.closeAria': 'Закрити вікно',
+        'modal.desc': 'Автоматична оплата на сайті незабаром з’явиться. Поки що отримати ключ можна напряму поштою — вкажіть обраний тариф і надішліть запит.',
+        'modal.emailLabel': 'Пошта для зв’язку:',
+        'modal.copy': 'Скопіювати',
+        'modal.copied': 'Скопійовано ✓',
+        'modal.writeEmail': 'Написати на пошту',
+        'modal.close': 'Закрити',
+        'modal.mailSubject': (plan, price) => `TicketsFlowOne — ліцензія: ${plan} (${price})`,
+        'modal.mailBody': (plan, price) => `Вітаю!\nХочу оформити ключ TicketsFlowOne:\nТариф: ${plan} (${price})\nПлатформа (Windows / macOS): `,
+
+        'plans.p1': '100 годин',
+        'plans.p2': '300 годин',
+        'plans.p3': '500 годин',
+        'plans.p4': '1000 годин',
+        'plans.unlim': 'Безліміт',
+      }
+    };
+
+    let currentLang = 'ru';
+    let modalState = { planKey: null, rawPlan: '', price: '' };
+    let emailCopiedState = false;
+
+    function t(key) {
+      return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.ru[key];
+    }
+
+    function getLocalizedPlanName(planKey, fallbackRaw) {
+      if (!planKey) return fallbackRaw;
+      const mapped = TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang]['plans.' + planKey];
+      return mapped || fallbackRaw;
+    }
+
+    function applyTranslations(lang) {
+      currentLang = TRANSLATIONS[lang] ? lang : 'ru';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        const val = t(key);
+        if (typeof val === 'string') el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        const val = t(key);
+        if (typeof val === 'string') el.innerHTML = val;
+      });
+
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-aria');
+        const val = t(key);
+        if (typeof val === 'string') el.setAttribute('aria-label', val);
+      });
+
+      document.getElementById('lang-current-code').textContent = currentLang.toUpperCase();
+      ['ru', 'en', 'uk'].forEach((code) => {
+        const checkEl = document.querySelector(`[data-lang-check="${code}"]`);
+        const optEl = document.querySelector(`[data-lang-option="${code}"]`);
+        if (checkEl) checkEl.classList.toggle('hidden', code !== currentLang);
+        if (optEl) {
+          optEl.classList.toggle('bg-limevolt/15', code === currentLang);
+          optEl.classList.toggle('border', code === currentLang);
+          optEl.classList.toggle('border-limevolt/30', code === currentLang);
+        }
+      });
+
+      syncVideoButtonsText();
+      refreshBuyModalTexts();
+    }
+
+    function setLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch (_) {}
+      applyTranslations(lang);
+      closeLangMenu();
+    }
+
+    function toggleLangMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('lang-menu');
+      const trigger = document.getElementById('lang-trigger');
+      const chevron = document.getElementById('lang-chevron');
+      const isOpen = !menu.classList.contains('hidden');
+
+      if (isOpen) {
+        closeLangMenu();
+      } else {
+        menu.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    function closeLangMenu() {
+      const menu = document.getElementById('lang-menu');
+      const trigger = document.getElementById('lang-trigger');
+      const chevron = document.getElementById('lang-chevron');
+      if (menu) menu.classList.add('hidden');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('lang-dropdown');
+      if (dd && !dd.contains(e.target)) closeLangMenu();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLangMenu();
+        closeBuyModal();
+      }
+    });
+
+    const root = document.documentElement;
+    const heroLogoImg = document.getElementById('hero-logo-img');
+    const heroLogoWrap = document.getElementById('hero-logo-wrap');
+
+    window.addEventListener('mousemove', (e) => {
+      root.style.setProperty('--cx', e.clientX + 'px');
+      root.style.setProperty('--cy', e.clientY + 'px');
+
+      if (heroLogoImg && heroLogoWrap) {
+        const rect = heroLogoWrap.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width / 2)));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height / 2)));
+        const isNear = Math.abs(e.clientX - cx) < rect.width * 1.5 && Math.abs(e.clientY - cy) < rect.height * 1.5;
+
+        if (isNear) {
+          heroLogoImg.style.setProperty('--rx', (-dy * 14).toFixed(2) + 'deg');
+          heroLogoImg.style.setProperty('--ry', (dx * 14).toFixed(2) + 'deg');
+        } else {
+          heroLogoImg.style.setProperty('--rx', '0deg');
+          heroLogoImg.style.setProperty('--ry', '0deg');
+        }
+      }
+    }, { passive: true });
+
+    function navigatePage(page, anchorId) {
+      const homeEl = document.getElementById('page-home');
+      const licensesEl = document.getElementById('page-licenses');
+      const downloadEl = document.getElementById('page-download');
+      const faqEl = document.getElementById('page-faq');
+
+      homeEl.classList.add('hidden');
+      licensesEl.classList.add('hidden');
+      downloadEl.classList.add('hidden');
+      faqEl.classList.add('hidden');
+
+      if (page === 'licenses') {
+        licensesEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (page === 'download') {
+        downloadEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (page === 'faq') {
+        faqEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        homeEl.classList.remove('hidden');
+        if (anchorId) {
+          setTimeout(() => {
+            const target = document.getElementById(anchorId);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }, 30);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function refreshBuyModalTexts() {
+      const titleEl = document.getElementById('buy-modal-title');
+      const mailtoLink = document.getElementById('buy-mailto-link');
+      const copyBtn = document.getElementById('copy-email-btn');
+      if (!titleEl || !mailtoLink) return;
+
+      const localizedPlan = getLocalizedPlanName(modalState.planKey, modalState.rawPlan || 'Безлимит');
+      const price = modalState.price || '$11.99';
+      titleEl.textContent = `${localizedPlan} — ${price}`;
+
+      const subjectFn = t('modal.mailSubject');
+      const bodyFn = t('modal.mailBody');
+      const subject = encodeURIComponent(typeof subjectFn === 'function' ? subjectFn(localizedPlan, price) : `TicketsFlowOne — ${localizedPlan} (${price})`);
+      const body = encodeURIComponent(typeof bodyFn === 'function' ? bodyFn(localizedPlan, price) : `${localizedPlan} (${price})`);
+      mailtoLink.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+
+      if (copyBtn) {
+        copyBtn.textContent = emailCopiedState ? t('modal.copied') : t('modal.copy');
+      }
+    }
+
+    function openBuyModal(planName, price, planKey) {
+      modalState = { planKey: planKey || null, rawPlan: planName, price };
+      emailCopiedState = false;
+      document.getElementById('buy-email-text').textContent = CONTACT_EMAIL;
+      refreshBuyModalTexts();
+      document.getElementById('buy-modal').classList.remove('hidden');
+    }
+
+    function closeBuyModal() {
+      document.getElementById('buy-modal').classList.add('hidden');
+    }
+
+    function copyContactEmail() {
+      navigator.clipboard.writeText(CONTACT_EMAIL).then(() => {
+        emailCopiedState = true;
+        document.getElementById('copy-email-btn').textContent = t('modal.copied');
+      }).catch(() => {});
+    }
+
+    function handleReleaseClick(os) {
+      if (os === 'win') {
+        const notice = document.getElementById('download-notice');
+        if (notice) notice.classList.add('hidden');
+        return;
+      }
+      const notice = document.getElementById('download-notice');
+      if (!notice) return;
+      notice.textContent = t('download.alertMac');
+      notice.classList.remove('hidden');
+    }
+
+    function syncVideoButtonsText() {
+      const video = document.getElementById('promo-video');
+      const playBtn = document.getElementById('play-toggle-btn');
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      const slider = document.getElementById('volume-slider');
+      if (!video) return;
+
+      if (playBtn) {
+        playBtn.textContent = video.paused ? t('video.play') : t('video.pause');
+      }
+      if (soundBtn) {
+        soundBtn.textContent = video.muted ? t('video.soundOff') : t('video.soundOn');
+      }
+      if (slider) {
+        slider.value = String(video.muted ? 0 : video.volume);
+      }
+    }
+
+    function togglePlayPause() {
+      const video = document.getElementById('promo-video');
+      if (!video) return;
+
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      syncVideoButtonsText();
+    }
+
+    function toggleVideoSound() {
+      const video = document.getElementById('promo-video');
+      const slider = document.getElementById('volume-slider');
+      if (!video) return;
+
+      video.muted = !video.muted;
+      if (!video.muted) {
+        if (Number(video.volume) === 0) {
+          video.volume = 0.6;
+        }
+        if (slider) {
+          slider.value = String(video.volume);
+        }
+        video.play().catch(() => {});
+      }
+      syncVideoButtonsText();
+    }
+
+    function changeVolume(val) {
+      const video = document.getElementById('promo-video');
+      if (!video) return;
+
+      const num = Number(val);
+      video.volume = num;
+      video.muted = !(num > 0);
+      if (num > 0) video.play().catch(() => {});
+      syncVideoButtonsText();
+    }
+
+    const promoVideoEl = document.getElementById('promo-video');
+    if (promoVideoEl) {
+      promoVideoEl.addEventListener('play', syncVideoButtonsText);
+      promoVideoEl.addEventListener('pause', syncVideoButtonsText);
+      promoVideoEl.addEventListener('volumechange', syncVideoButtonsText);
+    }
+
+    function switchOs(os) {
+      const winTab = document.getElementById('tab-win');
+      const macTab = document.getElementById('tab-mac');
+      const winPanel = document.getElementById('os-panel-win');
+      const macPanel = document.getElementById('os-panel-mac');
+      const notice = document.getElementById('download-notice');
+      if (notice) notice.classList.add('hidden');
+
+      if (os === 'win') {
+        winTab.className = 'inline-flex items-center gap-2 rounded-lg bg-limevolt px-4 py-2 text-[#090D0A] font-bold cursor-pointer';
+        macTab.className = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 txt-soft hover:text-white cursor-pointer';
+        winPanel.classList.remove('hidden');
+        macPanel.classList.add('hidden');
+      } else {
+        macTab.className = 'inline-flex items-center gap-2 rounded-lg bg-limevolt px-4 py-2 text-[#090D0A] font-bold cursor-pointer';
+        winTab.className = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 txt-soft hover:text-white cursor-pointer';
+        macPanel.classList.remove('hidden');
+        winPanel.classList.add('hidden');
+      }
+    }
+
+    (function initLanguage() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(LANG_STORAGE_KEY);
+      } catch (_) {}
+      const initial = saved && TRANSLATIONS[saved] ? saved : 'ru';
+      applyTranslations(initial);
+    })();
+  </script>
+</body>
+</html>
