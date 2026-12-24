@@ -85,6 +85,15 @@
       color: rgba(180, 244, 97, 0.032);
     }
 
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
     .cursor-grid-layer {
       position: fixed;
       inset: 0;
@@ -221,6 +230,15 @@
       filter: brightness(1.04);
     }
 
+    .btn-lime .cta-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-lime:hover .cta-arrow {
+      transform: translateY(2px);
+    }
+
     .btn-ghost {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -254,6 +272,7 @@
   <div class="bg-tfo-watermark" aria-hidden="true"><span>TFO</span></div>
   <div class="cursor-grid-layer" aria-hidden="true"></div>
   <div class="cursor-glow-layer" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0E0C]/88 backdrop-blur-xl">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2">
@@ -349,8 +368,9 @@
         <button type="button" onclick="navigatePage('faq')" data-i18n="nav.faq" class="btn-ghost rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer md:hidden">
           FAQ
         </button>
-        <button type="button" onclick="navigatePage('download')" data-i18n="cta.downloadFree" class="btn-lime rounded-xl px-4 py-2 font-hud text-xs sm:text-sm font-bold cursor-pointer">
-          Скачать бесплатно
+        <button type="button" onclick="navigatePage('download')" class="btn-lime inline-flex items-center gap-2 rounded-xl px-4 py-2 font-hud text-xs sm:text-sm font-bold cursor-pointer">
+          <span data-i18n="cta.downloadFree">Скачать бесплатно</span>
+          <span class="cta-arrow" aria-hidden="true">↓</span>
         </button>
       </div>
     </div>
@@ -422,8 +442,9 @@
         </ul>
 
         <div class="mt-8 flex flex-wrap items-center gap-3.5">
-          <button type="button" onclick="navigatePage('download')" data-i18n="cta.downloadFree" class="btn-lime rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
-            Скачать бесплатно
+          <button type="button" onclick="navigatePage('download')" class="btn-lime inline-flex items-center gap-2.5 rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
+            <span data-i18n="cta.downloadFree">Скачать бесплатно</span>
+            <span class="cta-arrow" aria-hidden="true">↓</span>
           </button>
         </div>
       </div>
@@ -618,7 +639,7 @@
             </svg>
           </div>
           <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u3Title">Продажи и звонки</h3>
-          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u3Desc">Учёт звонков, касаний и лидов с разделением активной работы и перерывов.</p>
+          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u3Desc">Учёт звонков, обращений клиентов и диалогов с разделением активной работы и перерывов.</p>
         </div>
 
         <div class="glass-box rounded-2xl p-6">
@@ -627,8 +648,8 @@
               <rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4v10"/>
             </svg>
           </div>
-          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u4Title">Потоковые задачи</h3>
-          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u4Desc">Рекрутинг, QA, разметка данных и любые повторяющиеся задачи с личной целью на день.</p>
+          <h3 class="mt-4 font-display text-lg font-bold txt-light" data-i18n="cases.u4Title">Повторяющиеся задачи</h3>
+          <p class="mt-2 text-sm txt-soft" data-i18n="cases.u4Desc">Работа по сменному плану, проверка задач, обработка заявок и любые однотипные операции с личной целью на день.</p>
         </div>
       </div>
     </section>
@@ -642,8 +663,9 @@
           Без установки. Без аккаунта. Без облака.
         </p>
         <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-          <button type="button" onclick="navigatePage('download')" data-i18n="cta.downloadFree" class="btn-lime rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
-            Скачать бесплатно
+          <button type="button" onclick="navigatePage('download')" class="btn-lime inline-flex items-center gap-2.5 rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
+            <span data-i18n="bottomCta.btn">Попробовать бесплатно</span>
+            <span class="cta-arrow" aria-hidden="true">↓</span>
           </button>
         </div>
       </div>
@@ -739,7 +761,7 @@
           </div>
           <h2 class="mt-3 font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]" data-i18n="licenses.unlimTitle">Безлимит</h2>
           <p class="mt-2 text-sm sm:text-base txt-soft" data-i18n="licenses.unlimDesc">
-            Полный доступ к TicketsFlowOne без учёта часов и остатков. Подходит тем, кто работает сменами регулярно и хочет просто открыть программу и работать.
+            Полный доступ ко всем возможностям TicketsFlowOne без ограничения по часам. Работайте в своём привычном режиме, не отслеживая остаток лицензии и не думая о её продлении.
           </p>
         </div>
 
@@ -764,7 +786,7 @@
         <div>
           <div class="inline-flex items-center gap-2.5 rounded-full border border-limevolt/35 bg-limevolt/[0.08] px-3.5 py-1 font-mono text-xs text-limevolt">
             <span class="status-lamp" aria-hidden="true"></span>
-            <span data-i18n="download.currentVer">Актуальная версия • v1.8.5</span>
+            <span data-i18n="download.currentVer">Актуальная версия • v1.8.6</span>
           </div>
           <h1 class="mt-3 font-display text-3xl sm:text-4xl font-extrabold txt-light leading-[1.2]">TicketsFlowOne</h1>
           <p class="mt-2 text-sm txt-soft" data-i18n="download.subtitle">Переключите платформу, посмотрите подсказку по запуску и скачайте архив.</p>
@@ -791,55 +813,70 @@
 
       <details class="mt-5 rounded-2xl border border-limevolt/25 bg-limevolt/[0.04] p-4">
         <summary class="cursor-pointer font-mono text-xs sm:text-sm font-bold text-limevolt" data-i18n="download.whatsNewSummary">
-          Что нового в актуальной версии v1.8.5
+          Что нового в актуальной версии v1.8.6
         </summary>
         <ul class="mt-3 space-y-1.5 pl-4 text-xs sm:text-sm txt-soft list-disc">
-          <li data-i18n="download.wn1">Улучшена стабильность автосохранения прогресса смены и состояния таймеров при перезагрузке ПК.</li>
-          <li data-i18n="download.wn2">Оптимизирована отрисовка компактного HUD поверх полноэкранных и многооконных рабочих пространств.</li>
-          <li data-i18n="download.wn3">Доработана работа встроенного блокнота и быстрый запуск закреплённых рабочих программ.</li>
+          <li data-i18n="download.wn1">Улучшена защита данных лицензии и прогресса смены при сбоях и неожиданной перезагрузке компьютера.</li>
+          <li data-i18n="download.wn2">Добавлены новые иконки и новый стиль оформления окна.</li>
+          <li data-i18n="download.wn3">Улучшена работа и функционал встроенного блокнота.</li>
         </ul>
       </details>
 
       <div id="os-panel-win" class="mt-5 rounded-2xl border border-white/[0.08] bg-black/40 p-5 sm:p-6">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex items-start gap-4">
+          <div class="flex items-center gap-4">
             <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-limevolt/30 bg-limevolt/10 text-limevolt">
               <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM3 18.5L10.5 19.5V12.5H3V18.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM11.5 19.65L21 21V12.5H11.5V19.65Z"/>
               </svg>
             </div>
             <div>
-              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.winTitle">Windows 10/11 x64 — как запустить, если система ругается</h2>
-              <p class="mt-2 text-sm leading-relaxed txt-soft" data-i18n-html="download.winDesc">
-                Вирусов внутри нет. На новые или неподписанные сертификатом утилиты Windows SmartScreen или антивирус могут реагировать предупреждением. Если появится окно «Windows защитила ваш ПК» — нажмите <strong class="txt-light">«Подробнее»</strong> и затем <strong class="txt-light">«Выполнить в любом случае»</strong>. Если антивирус блокирует файл — добавьте папку с программой в исключения.
-              </p>
+              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.winTitle">Windows 10/11 x64</h2>
             </div>
           </div>
-          <a href="https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.5/TicketsFlowOne_1.8.5.zip" onclick="handleReleaseClick('win');" data-i18n="download.winBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
+          <a href="https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.6/TicketsFlowOne_1.8.6.zip" onclick="handleReleaseClick('win');" data-i18n="download.winBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
             Скачать для Windows 10/11 x64
           </a>
         </div>
+
+        <details class="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+          <summary class="cursor-pointer font-mono text-xs sm:text-sm font-bold text-limevolt" data-i18n="download.launchToggle">
+            Запуск программы
+          </summary>
+          <div class="mt-3 space-y-2.5 text-sm leading-relaxed txt-soft" data-i18n-html="download.winLaunchText">
+            <p>Windows SmartScreen может показывать предупреждение при запуске новых приложений, которые ещё не имеют широкой репутации или цифровой подписи.</p>
+            <p>Если появится окно «Windows защитила ваш компьютер», нажмите <strong class="txt-light">«Подробнее»</strong> и убедитесь, что запускаете файл TicketsFlowOne, загруженный с нашего официального сайта. После проверки можно выбрать <strong class="txt-light">«Выполнить в любом случае»</strong>.</p>
+          </div>
+        </details>
       </div>
 
       <div id="os-panel-mac" class="hidden mt-5 rounded-2xl border border-white/[0.08] bg-black/40 p-5 sm:p-6">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex items-start gap-4">
+          <div class="flex items-center gap-4">
             <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-limevolt/30 bg-limevolt/10 text-limevolt">
               <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
               </svg>
             </div>
             <div>
-              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.macTitle">macOS — как разрешить запуск приложения</h2>
-              <p class="mt-2 text-sm leading-relaxed txt-soft" data-i18n-html="download.macDesc">
-                Вирусов внутри нет. Если macOS пишет, что приложение нельзя открыть или разработчик не проверен, нажмите правой кнопкой мыши (или <strong class="txt-light">Control + клик</strong>) по файлу, выберите <strong class="txt-light">«Открыть»</strong> и подтвердите запуск — либо разрешите его в <strong class="txt-light">Системные настройки — Конфиденциальность и безопасность</strong>.
-              </p>
+              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.macTitle">macOS</h2>
             </div>
           </div>
           <a href="#" onclick="handleReleaseClick('mac'); return false;" data-i18n="download.macBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
             Скачать для macOS
           </a>
         </div>
+
+        <details class="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+          <summary class="cursor-pointer font-mono text-xs sm:text-sm font-bold text-limevolt" data-i18n="download.launchToggle">
+            Запуск программы
+          </summary>
+          <div class="mt-3 space-y-2.5 text-sm leading-relaxed txt-soft" data-i18n-html="download.macLaunchText">
+            <p>macOS может блокировать запуск приложений, загруженных из интернета, если разработчик не имеет подтверждённой Apple цифровой подписи и нотариального заверения (Notarization).</p>
+            <p>Если появится предупреждение о невозможности проверить разработчика или безопасность приложения, сначала убедитесь, что вы скачали TicketsFlowOne с нашего официального сайта.</p>
+            <p>Для разрешения запуска откройте <strong class="txt-light">Системные настройки → Конфиденциальность и безопасность</strong>, найдите сообщение о заблокированном приложении и нажмите <strong class="txt-light">«Всё равно открыть»</strong>. Подтвердите действие в появившемся окне.</p>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -856,7 +893,7 @@
         <div class="glass-box rounded-2xl p-6">
           <div class="font-mono text-xs font-bold text-limevolt">02</div>
           <h3 class="mt-3 font-display text-xl font-bold txt-light" data-i18n="quickStart.s2Title">Настройте HUD</h3>
-          <p class="mt-2 text-sm txt-soft" data-i18n="quickStart.s2Desc">Выберите метрики, цвета, цель смены и программы для автозапуска.</p>
+          <p class="mt-2 text-sm txt-soft" data-i18n="quickStart.s2Desc">Настройте параметры вашей смены</p>
         </div>
 
         <div class="glass-box rounded-2xl p-6">
@@ -896,29 +933,28 @@
 
         <div class="mt-5 space-y-4 border-t border-white/[0.08] pt-4">
           <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
+            <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v185Title">Версия 1.8.5</div>
+            <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
+              <li data-i18n="prevVer.v185_1">Добавлен встроенный блокнот для рабочих заметок.</li>
+              <li data-i18n="prevVer.v185_2">Доработано сохранение настроек и текущего прогресса.</li>
+              <li data-i18n="prevVer.v185_3">Исправлены небольшие ошибки интерфейса.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
             <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v184Title">Версия 1.8.4</div>
             <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
-              <li data-i18n="prevVer.v184_1">Улучшена стабильность при длительных сменах и переключении режимов паузы.</li>
-              <li data-i18n="prevVer.v184_2">Обновлены иконки в панели управления и улучшена читаемость счётчиков.</li>
-              <li data-i18n="prevVer.v184_3">Исправлено сохранение позиции окна на конфигурациях с двумя мониторами.</li>
+              <li data-i18n="prevVer.v184_1">Улучшен функционал просчёта темпа работы.</li>
+              <li data-i18n="prevVer.v184_2">Исправлено сохранение положения окна при использовании двух мониторов.</li>
+              <li data-i18n="prevVer.v184_3">Небольшие исправления и улучшения интерфейса.</li>
             </ul>
           </div>
 
           <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
             <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v183Title">Версия 1.8.3</div>
             <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
-              <li data-i18n="prevVer.v183_1">Добавлены дополнительные настройки прозрачности и цветовых акцентов HUD.</li>
-              <li data-i18n="prevVer.v183_2">Ускорен отклик горячих клавиш при работе поверх браузера и тикет-систем.</li>
-              <li data-i18n="prevVer.v183_3">Повышена точность расчёта темпа обработки тикетов за час.</li>
-            </ul>
-          </div>
-
-          <div class="rounded-xl border border-white/[0.07] bg-black/35 p-4">
-            <div class="font-mono text-sm font-bold text-limevolt" data-i18n="prevVer.v182Title">Версия 1.8.2</div>
-            <ul class="mt-2 space-y-1 pl-4 text-xs sm:text-sm txt-soft list-disc">
-              <li data-i18n="prevVer.v182_1">Доработан список автозапуска рабочих программ при старте TFO.</li>
-              <li data-i18n="prevVer.v182_2">Улучшена работа встроенного блокнота и автосохранение заметок.</li>
-              <li data-i18n="prevVer.v182_3">Мелкие исправления интерфейса и снижение нагрузки на CPU.</li>
+              <li data-i18n="prevVer.v183_1">Добавлена функция автоматического запуска выбранных программ вместе с TFO либо отдельно по кнопке.</li>
+              <li data-i18n="prevVer.v183_2">Добавлены новые шрифты.</li>
             </ul>
           </div>
         </div>
@@ -965,17 +1001,12 @@
 
       <details class="glass-box rounded-2xl p-5">
         <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q6">Можно ли перенести программу на другой ПК или флешку?</summary>
-        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a6">Да, программа не требует сложной установки, поэтому папку с TFO удобно переносить и держать под рукой.</p>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a6">Да, программу можно спокойно перенести и запускать с флешки, но на новом устройстве потребуется новый лицензионный ключ.</p>
       </details>
 
       <details class="glass-box rounded-2xl p-5">
-        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q7">Как работают встроенный блокнот и автозапуск программ?</summary>
-        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a7">Блокнот позволяет быстро фиксировать заметки и учёт по тикетам прямо в рабочем процессе, а автозапуск помогает поднимать нужные программы по кнопке или при старте TFO.</p>
-      </details>
-
-      <details class="glass-box rounded-2xl p-5">
-        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q8">Что будет с настройками при выходе новой версии?</summary>
-        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a8">Локальные настройки и пользовательские данные хранятся отдельно от исполняемого файла, поэтому обновляться можно без потери привычной конфигурации.</p>
+        <summary class="cursor-pointer font-display text-base font-bold txt-light" data-i18n="faq.q8">Что будет с настройками и лицензионным ключом при выходе новой версии?</summary>
+        <p class="mt-2.5 text-sm txt-soft" data-i18n="faq.a8">Локальные настройки, лицензионный ключ и пользовательские данные хранятся отдельно от исполняемого файла, поэтому обновляться можно без потери привычной конфигурации.</p>
       </details>
     </div>
   </section>
@@ -1016,13 +1047,16 @@
   </div>
 
   <footer class="relative z-10 border-t border-white/[0.07] py-7 text-center text-xs txt-muted">
-    TicketsFlowOne (TFO) • TicketsFlowOne@proton.me
+    <div class="mx-auto max-w-6xl px-5 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span data-i18n="footer.copy">© 2026 TicketsFlowOne (TFO) • Все права защищены</span>
+      <span class="font-mono">TicketsFlowOne@proton.me</span>
+    </div>
   </footer>
 
   <script>
     const CONTACT_EMAIL = 'TicketsFlowOne@proton.me';
     const LANG_STORAGE_KEY = 'tfo_site_lang';
-    const WIN_DOWNLOAD_URL = 'https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.5/TicketsFlowOne_1.8.5.zip';
+    const WIN_DOWNLOAD_URL = 'https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.6/TicketsFlowOne_1.8.6.zip';
 
     const TRANSLATIONS = {
       ru: {
@@ -1083,12 +1117,13 @@
         'cases.u2Title': 'Модерация и Anti-Fraud / KYC',
         'cases.u2Desc': 'Проверка анкет, документов, жалоб и операций по сменной норме с учётом времени.',
         'cases.u3Title': 'Продажи и звонки',
-        'cases.u3Desc': 'Учёт звонков, касаний и лидов с разделением активной работы и перерывов.',
-        'cases.u4Title': 'Потоковые задачи',
-        'cases.u4Desc': 'Рекрутинг, QA, разметка данных и любые повторяющиеся задачи с личной целью на день.',
+        'cases.u3Desc': 'Учёт звонков, обращений клиентов и диалогов с разделением активной работы и перерывов.',
+        'cases.u4Title': 'Повторяющиеся задачи',
+        'cases.u4Desc': 'Работа по сменному плану, проверка задач, обработка заявок и любые однотипные операции с личной целью на день.',
 
         'bottomCta.title': 'Готовы взять смену под контроль?',
         'bottomCta.subtitle': 'Без установки. Без аккаунта. Без облака.',
+        'bottomCta.btn': 'Попробовать бесплатно',
 
         'licenses.kicker': 'ЛИЦЕНЗИИ',
         'licenses.title': 'Пакеты часов и безлимит',
@@ -1108,22 +1143,23 @@
         'licenses.p4Desc': 'Выгодный пакет для плотной работы, когда безлимит не нужен.',
         'licenses.unlimTag': 'БЕЗ ОГРАНИЧЕНИЙ ПО ЧАСАМ',
         'licenses.unlimTitle': 'Безлимит',
-        'licenses.unlimDesc': 'Полный доступ к TicketsFlowOne без учёта часов и остатков. Подходит тем, кто работает сменами регулярно и хочет просто открыть программу и работать.',
+        'licenses.unlimDesc': 'Полный доступ ко всем возможностям TicketsFlowOne без ограничения по часам. Работайте в своём привычном режиме, не отслеживая остаток лицензии и не думая о её продлении.',
         'licenses.buy': 'Купить',
 
-        'download.currentVer': 'Актуальная версия • v1.8.5',
+        'download.currentVer': 'Актуальная версия • v1.8.6',
         'download.subtitle': 'Переключите платформу, посмотрите подсказку по запуску и скачайте архив.',
         'download.tabWin': 'Windows 10/11 x64',
         'download.tabMac': 'macOS',
-        'download.whatsNewSummary': 'Что нового в актуальной версии v1.8.5',
-        'download.wn1': 'Улучшена стабильность автосохранения прогресса смены и состояния таймеров при перезагрузке ПК.',
-        'download.wn2': 'Оптимизирована отрисовка компактного HUD поверх полноэкранных и многооконных рабочих пространств.',
-        'download.wn3': 'Доработана работа встроенного блокнота и быстрый запуск закреплённых рабочих программ.',
-        'download.winTitle': 'Windows 10/11 x64 — как запустить, если система ругается',
-        'download.winDesc': 'Вирусов внутри нет. На новые или неподписанные сертификатом утилиты Windows SmartScreen или антивирус могут реагировать предупреждением. Если появится окно «Windows защитила ваш ПК» — нажмите <strong class="txt-light">«Подробнее»</strong> и затем <strong class="txt-light">«Выполнить в любом случае»</strong>. Если антивирус блокирует файл — добавьте папку с программой в исключения.',
+        'download.whatsNewSummary': 'Что нового в актуальной версии v1.8.6',
+        'download.wn1': 'Улучшена защита данных лицензии и прогресса смены при сбоях и неожиданной перезагрузке компьютера.',
+        'download.wn2': 'Добавлены новые иконки и новый стиль оформления окна.',
+        'download.wn3': 'Улучшена работа и функционал встроенного блокнота.',
+        'download.winTitle': 'Windows 10/11 x64',
+        'download.launchToggle': 'Запуск программы',
+        'download.winLaunchText': '<p>Windows SmartScreen может показывать предупреждение при запуске новых приложений, которые ещё не имеют широкой репутации или цифровой подписи.</p><p>Если появится окно «Windows защитила ваш компьютер», нажмите <strong class="txt-light">«Подробнее»</strong> и убедитесь, что запускаете файл TicketsFlowOne, загруженный с нашего официального сайта. После проверки можно выбрать <strong class="txt-light">«Выполнить в любом случае»</strong>.</p>',
         'download.winBtn': 'Скачать для Windows 10/11 x64',
-        'download.macTitle': 'macOS — как разрешить запуск приложения',
-        'download.macDesc': 'Вирусов внутри нет. Если macOS пишет, что приложение нельзя открыть или разработчик не проверен, нажмите правой кнопкой мыши (или <strong class="txt-light">Control + клик</strong>) по файлу, выберите <strong class="txt-light">«Открыть»</strong> и подтвердите запуск — либо разрешите его в <strong class="txt-light">Системные настройки — Конфиденциальность и безопасность</strong>.',
+        'download.macTitle': 'macOS',
+        'download.macLaunchText': '<p>macOS может блокировать запуск приложений, загруженных из интернета, если разработчик не имеет подтверждённой Apple цифровой подписи и нотариального заверения (Notarization).</p><p>Если появится предупреждение о невозможности проверить разработчика или безопасность приложения, сначала убедитесь, что вы скачали TicketsFlowOne с нашего официального сайта.</p><p>Для разрешения запуска откройте <strong class="txt-light">Системные настройки → Конфиденциальность и безопасность</strong>, найдите сообщение о заблокированном приложении и нажмите <strong class="txt-light">«Всё равно открыть»</strong>. Подтвердите действие в появившемся окне.</p>',
         'download.macBtn': 'Скачать для macOS',
         'download.alertWin': 'Сюда подставим прямую ссылку на релиз Windows 10/11 x64',
         'download.alertMac': 'Сюда подставим прямую ссылку на релиз macOS',
@@ -1132,7 +1168,7 @@
         'quickStart.s1Title': 'Скачайте в любую папку и запустите',
         'quickStart.s1Desc': 'Распакуйте архив в любую удобную папку и запустите без установки.',
         'quickStart.s2Title': 'Настройте HUD',
-        'quickStart.s2Desc': 'Выберите метрики, цвета, цель смены и программы для автозапуска.',
+        'quickStart.s2Desc': 'Настройте параметры вашей смены',
         'quickStart.s3Title': 'Начните смену',
         'quickStart.s3Desc': 'Нажмите «Новая смена» — TFO начнёт считать заявки и время.',
 
@@ -1144,18 +1180,17 @@
 
         'prevVer.title': 'Предыдущие версии',
         'prevVer.badge': 'История изменений',
+        'prevVer.v185Title': 'Версия 1.8.5',
+        'prevVer.v185_1': 'Добавлен встроенный блокнот для рабочих заметок.',
+        'prevVer.v185_2': 'Доработано сохранение настроек и текущего прогресса.',
+        'prevVer.v185_3': 'Исправлены небольшие ошибки интерфейса.',
         'prevVer.v184Title': 'Версия 1.8.4',
-        'prevVer.v184_1': 'Улучшена стабильность при длительных сменах и переключении режимов паузы.',
-        'prevVer.v184_2': 'Обновлены иконки в панели управления и улучшена читаемость счётчиков.',
-        'prevVer.v184_3': 'Исправлено сохранение позиции окна на конфигурациях с двумя мониторами.',
+        'prevVer.v184_1': 'Улучшен функционал просчёта темпа работы.',
+        'prevVer.v184_2': 'Исправлено сохранение положения окна при использовании двух мониторов.',
+        'prevVer.v184_3': 'Небольшие исправления и улучшения интерфейса.',
         'prevVer.v183Title': 'Версия 1.8.3',
-        'prevVer.v183_1': 'Добавлены дополнительные настройки прозрачности и цветовых акцентов HUD.',
-        'prevVer.v183_2': 'Ускорен отклик горячих клавиш при работе поверх браузера и тикет-систем.',
-        'prevVer.v183_3': 'Повышена точность расчёта темпа обработки тикетов за час.',
-        'prevVer.v182Title': 'Версия 1.8.2',
-        'prevVer.v182_1': 'Доработан список автозапуска рабочих программ при старте TFO.',
-        'prevVer.v182_2': 'Улучшена работа встроенного блокнота и автосохранение заметок.',
-        'prevVer.v182_3': 'Мелкие исправления интерфейса и снижение нагрузки на CPU.',
+        'prevVer.v183_1': 'Добавлена функция автоматического запуска выбранных программ вместе с TFO либо отдельно по кнопке.',
+        'prevVer.v183_2': 'Добавлены новые шрифты.',
 
         'faq.kicker': 'ВОПРОСЫ И ОТВЕТЫ',
         'faq.title': 'FAQ',
@@ -1171,11 +1206,11 @@
         'faq.q5': 'Почему Windows или macOS могут выдать предупреждение при запуске?',
         'faq.a5': 'Вирусов нет. Для независимых утилит без дорогого коммерческого сертификата система иногда показывает стандартное предупреждение. На странице Download есть пошаговая подсказка для Windows и macOS.',
         'faq.q6': 'Можно ли перенести программу на другой ПК или флешку?',
-        'faq.a6': 'Да, программа не требует сложной установки, поэтому папку с TFO удобно переносить и держать под рукой.',
-        'faq.q7': 'Как работают встроенный блокнот и автозапуск программ?',
-        'faq.a7': 'Блокнот позволяет быстро фиксировать заметки и учёт по тикетам прямо в рабочем процессе, а автозапуск помогает поднимать нужные программы по кнопке или при старте TFO.',
-        'faq.q8': 'Что будет с настройками при выходе новой версии?',
-        'faq.a8': 'Локальные настройки и пользовательские данные хранятся отдельно от исполняемого файла, поэтому обновляться можно без потери привычной конфигурации.',
+        'faq.a6': 'Да, программу можно спокойно перенести и запускать с флешки, но на новом устройстве потребуется новый лицензионный ключ.',
+        'faq.q8': 'Что будет с настройками и лицензионным ключом при выходе новой версии?',
+        'faq.a8': 'Локальные настройки, лицензионный ключ и пользовательские данные хранятся отдельно от исполняемого файла, поэтому обновляться можно без потери привычной конфигурации.',
+
+        'footer.copy': '© 2026 TicketsFlowOne (TFO) • Все права защищены',
 
         'modal.kicker': 'ОФОРМЛЕНИЕ КЛЮЧА',
         'modal.closeAria': 'Закрыть окно',
@@ -1253,12 +1288,13 @@
         'cases.u2Title': 'Moderation and Anti-Fraud / KYC',
         'cases.u2Desc': 'Reviewing profiles, documents, reports, and transactions against shift targets with time tracking.',
         'cases.u3Title': 'Sales and calls',
-        'cases.u3Desc': 'Tracking calls, outreach, and leads while separating active work from breaks.',
-        'cases.u4Title': 'High-throughput tasks',
-        'cases.u4Desc': 'Recruiting, QA, data labeling, and any recurring tasks with a personal daily target.',
+        'cases.u3Desc': 'Tracking calls, customer inquiries, and conversations while separating active work from breaks.',
+        'cases.u4Title': 'Repetitive tasks',
+        'cases.u4Desc': 'Shift-based workflows, task checks, request handling, and any recurring operations with a personal daily target.',
 
         'bottomCta.title': 'Ready to put your shift under control?',
         'bottomCta.subtitle': 'No installation. No account. No cloud.',
+        'bottomCta.btn': 'Try for free',
 
         'licenses.kicker': 'LICENSES',
         'licenses.title': 'Hour packs and unlimited',
@@ -1278,22 +1314,23 @@
         'licenses.p4Desc': 'A cost-effective pack for heavy workloads when unlimited is not needed.',
         'licenses.unlimTag': 'NO HOUR LIMITS',
         'licenses.unlimTitle': 'Unlimited',
-        'licenses.unlimDesc': 'Full access to TicketsFlowOne with no hour tracking or remaining balance. Ideal for those working regular shifts who just want to open the app and work.',
+        'licenses.unlimDesc': 'Full access to all TicketsFlowOne features with no hour limits. Work in your usual rhythm without tracking remaining license time or worrying about renewals.',
         'licenses.buy': 'Buy',
 
-        'download.currentVer': 'Latest version • v1.8.5',
+        'download.currentVer': 'Latest version • v1.8.6',
         'download.subtitle': 'Switch your platform, check the launch tip, and download the archive.',
         'download.tabWin': 'Windows 10/11 x64',
         'download.tabMac': 'macOS',
-        'download.whatsNewSummary': "What's new in v1.8.5",
-        'download.wn1': 'Improved reliability of automatic shift progress and timer state saving across PC restarts.',
-        'download.wn2': 'Optimized compact HUD rendering over fullscreen and multi-window workspaces.',
-        'download.wn3': 'Refined built-in notepad behavior and quick launch of pinned work apps.',
-        'download.winTitle': 'Windows 10/11 x64 — how to launch if the system warns you',
-        'download.winDesc': 'There are no viruses inside. Windows SmartScreen or your antivirus may show a warning for new utilities without a commercial code-signing certificate. If «Windows protected your PC» appears, click <strong class="txt-light">«More info»</strong> and then <strong class="txt-light">«Run anyway»</strong>. If your antivirus blocks the file, add the program folder to exclusions.',
+        'download.whatsNewSummary': "What's new in v1.8.6",
+        'download.wn1': 'Improved protection for license data and shift progress during crashes or unexpected PC restarts.',
+        'download.wn2': 'Added new icons and a refreshed window styling.',
+        'download.wn3': 'Improved operation and features of the built-in notepad.',
+        'download.winTitle': 'Windows 10/11 x64',
+        'download.launchToggle': 'Running the app',
+        'download.winLaunchText': '<p>Windows SmartScreen may show a warning when launching new applications that do not yet have wide reputation or a digital signature.</p><p>If «Windows protected your PC» appears, click <strong class="txt-light">«More info»</strong> and make sure you are running the TicketsFlowOne file downloaded from our official website. After checking, you can select <strong class="txt-light">«Run anyway»</strong>.</p>',
         'download.winBtn': 'Download for Windows 10/11 x64',
-        'download.macTitle': 'macOS — how to allow opening the app',
-        'download.macDesc': 'There are no viruses inside. If macOS says the app cannot be opened or the developer cannot be verified, right-click (or <strong class="txt-light">Control + click</strong>) the file, choose <strong class="txt-light">«Open»</strong> and confirm — or allow it in <strong class="txt-light">System Settings — Privacy & Security</strong>.',
+        'download.macTitle': 'macOS',
+        'download.macLaunchText': '<p>macOS may block applications downloaded from the internet if the developer does not have an Apple-verified digital signature and notarization.</p><p>If you see a warning that the developer or app security cannot be verified, first make sure you downloaded TicketsFlowOne from our official website.</p><p>To allow launching, open <strong class="txt-light">System Settings → Privacy &amp; Security</strong>, find the message about the blocked app, and click <strong class="txt-light">«Open Anyway»</strong>. Confirm the action in the dialog that appears.</p>',
         'download.macBtn': 'Download for macOS',
         'download.alertWin': 'Direct download link for Windows 10/11 x64 will be placed here',
         'download.alertMac': 'Direct download link for macOS will be placed here',
@@ -1302,7 +1339,7 @@
         'quickStart.s1Title': 'Download to any folder and run',
         'quickStart.s1Desc': 'Extract the archive into any convenient folder and run it without installation.',
         'quickStart.s2Title': 'Configure your HUD',
-        'quickStart.s2Desc': 'Choose metrics, colors, shift goal, and apps for auto-launch.',
+        'quickStart.s2Desc': 'Configure your shift settings',
         'quickStart.s3Title': 'Start your shift',
         'quickStart.s3Desc': 'Click «New shift» — TFO will start counting tickets and time.',
 
@@ -1314,18 +1351,17 @@
 
         'prevVer.title': 'Previous versions',
         'prevVer.badge': 'Changelog',
+        'prevVer.v185Title': 'Version 1.8.5',
+        'prevVer.v185_1': 'Added a built-in notepad for work notes.',
+        'prevVer.v185_2': 'Refined saving of settings and current progress.',
+        'prevVer.v185_3': 'Fixed minor UI issues.',
         'prevVer.v184Title': 'Version 1.8.4',
-        'prevVer.v184_1': 'Improved stability during long shifts and when switching pause modes.',
-        'prevVer.v184_2': 'Updated control bar icons and improved counter readability.',
-        'prevVer.v184_3': 'Fixed window position persistence on dual-monitor setups.',
+        'prevVer.v184_1': 'Improved work-pace calculation.',
+        'prevVer.v184_2': 'Fixed window position saving on dual-monitor setups.',
+        'prevVer.v184_3': 'Minor UI fixes and improvements.',
         'prevVer.v183Title': 'Version 1.8.3',
-        'prevVer.v183_1': 'Added extra HUD transparency and accent color settings.',
-        'prevVer.v183_2': 'Faster hotkey response over browsers and ticket systems.',
-        'prevVer.v183_3': 'Improved hourly ticket pace calculation accuracy.',
-        'prevVer.v182Title': 'Version 1.8.2',
-        'prevVer.v182_1': 'Refined the work app auto-launch list on TFO startup.',
-        'prevVer.v182_2': 'Improved built-in notepad workflow and automatic note saving.',
-        'prevVer.v182_3': 'Minor UI fixes and lower CPU overhead.',
+        'prevVer.v183_1': 'Added automatic launch of selected apps together with TFO or separately via button.',
+        'prevVer.v183_2': 'Added new fonts.',
 
         'faq.kicker': 'QUESTIONS AND ANSWERS',
         'faq.title': 'FAQ',
@@ -1341,11 +1377,11 @@
         'faq.q5': 'Why might Windows or macOS show a warning on launch?',
         'faq.a5': 'There are no viruses. For independent utilities without an expensive commercial certificate, the OS sometimes shows a standard warning. The Download page has step-by-step instructions for Windows and macOS.',
         'faq.q6': 'Can I move the program to another PC or USB drive?',
-        'faq.a6': 'Yes, the program requires no complex installation, so you can easily move the TFO folder and keep it handy.',
-        'faq.q7': 'How do the built-in notepad and app auto-launch work?',
-        'faq.a7': 'The notepad lets you quickly record notes and ticket logs right during your workflow, while auto-launch helps open required apps via a button or when TFO starts.',
-        'faq.q8': 'What happens to settings when a new version comes out?',
-        'faq.a8': 'Local settings and user data are stored separately from the executable, so you can update without losing your preferred configuration.',
+        'faq.a6': 'Yes, you can safely move and run the program from a USB drive, though a new device requires a new license key.',
+        'faq.q8': 'What happens to settings and the license key when a new version comes out?',
+        'faq.a8': 'Local settings, the license key, and user data are stored separately from the executable, so you can update without losing your preferred configuration.',
+
+        'footer.copy': '© 2026 TicketsFlowOne (TFO) • All rights reserved',
 
         'modal.kicker': 'KEY REQUEST',
         'modal.closeAria': 'Close window',
@@ -1423,12 +1459,13 @@
         'cases.u2Title': 'Модерація та Anti-Fraud / KYC',
         'cases.u2Desc': 'Перевірка анкет, документів, скарг та операцій за змінною нормою з урахуванням часу.',
         'cases.u3Title': 'Продажі та дзвінки',
-        'cases.u3Desc': 'Облік дзвінків, торкань і лідів із поділом активної роботи та перерв.',
-        'cases.u4Title': 'Потокові задачі',
-        'cases.u4Desc': 'Рекрутинг, QA, розмітка даних та будь-які повторювані задачі з особистою ціллю на день.',
+        'cases.u3Desc': 'Облік дзвінків, звернень клієнтів і діалогів із поділом активної роботи та перерв.',
+        'cases.u4Title': 'Повторювані задачі',
+        'cases.u4Desc': 'Робота за змінним планом, перевірка задач, обробка заявок і будь-які однотипні операції з особистою ціллю на день.',
 
         'bottomCta.title': 'Готові взяти зміну під контроль?',
         'bottomCta.subtitle': 'Без встановлення. Без акаунта. Без хмари.',
+        'bottomCta.btn': 'Спробувати безкоштовно',
 
         'licenses.kicker': 'ЛІЦЕНЗІЇ',
         'licenses.title': 'Пакети годин і безліміт',
@@ -1448,22 +1485,23 @@
         'licenses.p4Desc': 'Вигідний пакет для щільної роботи, коли безліміт не потрібен.',
         'licenses.unlimTag': 'БЕЗ ОБМЕЖЕНЬ ЗА ГОДИНАМИ',
         'licenses.unlimTitle': 'Безліміт',
-        'licenses.unlimDesc': 'Повний доступ до TicketsFlowOne без обліку годин і залишків. Підходить тим, хто працює змінами регулярно і хоче просто відкрити програму та працювати.',
+        'licenses.unlimDesc': 'Повний доступ до всіх можливостей TicketsFlowOne без обмеження за годинами. Працюйте у своєму звичному режимі, не відстежуючи залишок ліцензії та не думаючи про її продовження.',
         'licenses.buy': 'Купити',
 
-        'download.currentVer': 'Актуальна версія • v1.8.5',
+        'download.currentVer': 'Актуальна версія • v1.8.6',
         'download.subtitle': 'Перемкніть платформу, перегляньте підказку щодо запуску та завантажте архів.',
         'download.tabWin': 'Windows 10/11 x64',
         'download.tabMac': 'macOS',
-        'download.whatsNewSummary': 'Що нового в актуальній версії v1.8.5',
-        'download.wn1': 'Покращено стабільність автозбереження прогресу зміни та стану таймерів під час перезавантаження ПК.',
-        'download.wn2': 'Оптимізовано відмальовування компактного HUD поверх повноекранних і багатооконних робочих просторів.',
-        'download.wn3': 'Доопрацьовано роботу вбудованого блокнота та швидкий запуск закріплених робочих програм.',
-        'download.winTitle': 'Windows 10/11 x64 — як запустити, якщо система попереджає',
-        'download.winDesc': 'Вірусів усередині немає. На нові або непідписані сертифікатом утиліти Windows SmartScreen чи антивірус можуть реагувати попередженням. Якщо з’явиться вікно «Windows захистила ваш ПК» — натисніть <strong class="txt-light">«Докладніше»</strong> і потім <strong class="txt-light">«Виконати в будь-якому разі»</strong>. Якщо антивірус блокує файл — додайте папку з програмою до винятків.',
+        'download.whatsNewSummary': 'Що нового в актуальній версії v1.8.6',
+        'download.wn1': 'Покращено захист даних ліцензії та прогресу зміни під час збоїв і несподіваного перезавантаження комп’ютера.',
+        'download.wn2': 'Додано нові іконки та новий стиль оформлення вікна.',
+        'download.wn3': 'Покращено роботу й функціонал вбудованого блокнота.',
+        'download.winTitle': 'Windows 10/11 x64',
+        'download.launchToggle': 'Запуск програми',
+        'download.winLaunchText': '<p>Windows SmartScreen може показувати попередження під час запуску нових програм, які ще не мають широкої репутації або цифрового підпису.</p><p>Якщо з’явиться вікно «Windows захистила ваш комп’ютер», натисніть <strong class="txt-light">«Докладніше»</strong> та переконайтеся, що запускаєте файл TicketsFlowOne, завантажений із нашого офіційного сайту. Після перевірки можна вибрати <strong class="txt-light">«Виконати в будь-якому разі»</strong>.</p>',
         'download.winBtn': 'Завантажити для Windows 10/11 x64',
-        'download.macTitle': 'macOS — як дозволити запуск програми',
-        'download.macDesc': 'Вірусів усередині немає. Якщо macOS пише, що програму не можна відкрити або розробника не перевірено, натисніть правою кнопкою миші (або <strong class="txt-light">Control + клік</strong>) по файлу, виберіть <strong class="txt-light">«Відкрити»</strong> та підтвердьте запуск — або дозвольте її в <strong class="txt-light">Системні параметри — Конфіденційність і безпека</strong>.',
+        'download.macTitle': 'macOS',
+        'download.macLaunchText': '<p>macOS може блокувати запуск програм, завантажених з інтернету, якщо розробник не має підтвердженого Apple цифрового підпису та нотаріального засвідчення (Notarization).</p><p>Якщо з’явиться попередження про неможливість перевірити розробника або безпеку програми, спочатку переконайтеся, що ви завантажили TicketsFlowOne із нашого офіційного сайту.</p><p>Для дозволу запуску відкрийте <strong class="txt-light">Системні параметри → Конфіденційність і безпека</strong>, знайдіть повідомлення про заблоковану програму та натисніть <strong class="txt-light">«Все одно відкрити»</strong>. Підтвердьте дію у вікні, що з’явиться.</p>',
         'download.macBtn': 'Завантажити для macOS',
         'download.alertWin': 'Сюди підставимо пряме посилання на реліз Windows 10/11 x64',
         'download.alertMac': 'Сюди підставимо пряме посилання на реліз macOS',
@@ -1472,7 +1510,7 @@
         'quickStart.s1Title': 'Завантажте в будь-яку папку та запустіть',
         'quickStart.s1Desc': 'Розпакуйте архів у будь-яку зручну папку та запустіть без встановлення.',
         'quickStart.s2Title': 'Налаштуйте HUD',
-        'quickStart.s2Desc': 'Оберіть метрики, кольори, ціль зміни та програми для автозапуску.',
+        'quickStart.s2Desc': 'Налаштуйте параметри вашої зміни',
         'quickStart.s3Title': 'Почніть зміну',
         'quickStart.s3Desc': 'Натисніть «Нова зміна» — TFO почне рахувати заявки та час.',
 
@@ -1484,18 +1522,17 @@
 
         'prevVer.title': 'Попередні версії',
         'prevVer.badge': 'Історія змін',
+        'prevVer.v185Title': 'Версія 1.8.5',
+        'prevVer.v185_1': 'Додано вбудований блокнот для робочих нотаток.',
+        'prevVer.v185_2': 'Доопрацьовано збереження налаштувань і поточного прогресу.',
+        'prevVer.v185_3': 'Виправлено незначні помилки інтерфейсу.',
         'prevVer.v184Title': 'Версія 1.8.4',
-        'prevVer.v184_1': 'Покращено стабільність під час тривалих змін і перемикання режимів паузи.',
-        'prevVer.v184_2': 'Оновлено іконки на панелі керування та покращено читабельність лічильників.',
-        'prevVer.v184_3': 'Виправлено збереження позиції вікна на конфігураціях із двома моніторами.',
+        'prevVer.v184_1': 'Покращено функціонал прорахунку темпу роботи.',
+        'prevVer.v184_2': 'Виправлено збереження положення вікна під час використання двох моніторів.',
+        'prevVer.v184_3': 'Незначні виправлення та покращення інтерфейсу.',
         'prevVer.v183Title': 'Версія 1.8.3',
-        'prevVer.v183_1': 'Додано додаткові налаштування прозорості та кольорових акцентів HUD.',
-        'prevVer.v183_2': 'Прискорено відгук гарячих клавіш під час роботи поверх браузера та тікет-систем.',
-        'prevVer.v183_3': 'Підвищено точність розрахунку темпу обробки тікетів за годину.',
-        'prevVer.v182Title': 'Версія 1.8.2',
-        'prevVer.v182_1': 'Доопрацьовано список автозапуску робочих програм під час старту TFO.',
-        'prevVer.v182_2': 'Покращено роботу вбудованого блокнота та автозбереження нотаток.',
-        'prevVer.v182_3': 'Дрібні виправлення інтерфейсу та зниження навантаження на CPU.',
+        'prevVer.v183_1': 'Додано функцію автоматичного запуску вибраних програм разом із TFO або окремо за кнопкою.',
+        'prevVer.v183_2': 'Додано нові шрифти.',
 
         'faq.kicker': 'ЗАПИТАННЯ ТА ВІДПОВІДІ',
         'faq.title': 'FAQ',
@@ -1511,11 +1548,11 @@
         'faq.q5': 'Чому Windows або macOS можуть видати попередження під час запуску?',
         'faq.a5': 'Вірусів усередині немає. Для незалежних утиліт без дорогого комерційного сертифіката система іноді показує стандартне попередження. На сторінці Download є покрокова підказка для Windows і macOS.',
         'faq.q6': 'Чи можна перенести програму на інший ПК або флешку?',
-        'faq.a6': 'Так, програма не потребує складного встановлення, тому папку з TFO зручно переносити й тримати під рукою.',
-        'faq.q7': 'Як працюють вбудований блокнот та автозапуск програм?',
-        'faq.a7': 'Блокнот дозволяє швидко фіксувати нотатки й облік за тікетами прямо в робочому процесі, а автозапуск допомагає підіймати потрібні програми за кнопкою або під час старту TFO.',
-        'faq.q8': 'Що буде з налаштуваннями після виходу нової версії?',
-        'faq.a8': 'Локальні налаштування та користувацькі дані зберігаються окремо від виконуваного файлу, тож оновлюватися можна без втрати звичної конфігурації.',
+        'faq.a6': 'Так, програму можна спокійно перенести та запускати з флешки, але на новому пристрої знадобиться новий ліцензійний ключ.',
+        'faq.q8': 'Що буде з налаштуваннями та ліцензійним ключем після виходу нової версії?',
+        'faq.a8': 'Локальні налаштування, ліцензійний ключ і користувацькі дані зберігаються окремо від виконуваного файлу, тож оновлюватися можна без втрати звичної конфігурації.',
+
+        'footer.copy': '© 2026 TicketsFlowOne (TFO) • Усі права захищено',
 
         'modal.kicker': 'ОФОРМЛЕННЯ КЛЮЧА',
         'modal.closeAria': 'Закрити вікно',
@@ -1832,6 +1869,54 @@
         winPanel.classList.add('hidden');
       }
     }
+
+    (function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const flakes = [];
+      const COUNT = 55;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function createFlake(randomY) {
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : -10,
+          r: Math.random() * 2.2 + 0.8,
+          s: Math.random() * 0.7 + 0.35,
+          d: (Math.random() - 0.5) * 0.45,
+          a: Math.random() * 0.45 + 0.25
+        };
+      }
+
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      for (let i = 0; i < COUNT; i++) flakes.push(createFlake(true));
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.s;
+          f.x += f.d + Math.sin(f.y * 0.01) * 0.2;
+          if (f.y > h + 10) flakes[i] = createFlake(false);
+          if (f.x > w + 10) f.x = -10;
+          if (f.x < -10) f.x = w + 10;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(235, 248, 255, ${f.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
 
     (function initLanguage() {
       let saved = null;
