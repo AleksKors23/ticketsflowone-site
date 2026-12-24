@@ -230,13 +230,13 @@
       filter: brightness(1.04);
     }
 
-    .btn-lime .cta-arrow {
+    .btn-lime .cta-arrow-ne {
       display: inline-block;
       transition: transform 0.2s ease;
     }
 
-    .btn-lime:hover .cta-arrow {
-      transform: translateY(2px);
+    .btn-lime:hover .cta-arrow-ne {
+      transform: translate(2px, -2px);
     }
 
     .btn-ghost {
@@ -370,7 +370,6 @@
         </button>
         <button type="button" onclick="navigatePage('download')" class="btn-lime inline-flex items-center gap-2 rounded-xl px-4 py-2 font-hud text-xs sm:text-sm font-bold cursor-pointer">
           <span data-i18n="cta.downloadFree">Скачать бесплатно</span>
-          <span class="cta-arrow" aria-hidden="true">↓</span>
         </button>
       </div>
     </div>
@@ -444,7 +443,9 @@
         <div class="mt-8 flex flex-wrap items-center gap-3.5">
           <button type="button" onclick="navigatePage('download')" class="btn-lime inline-flex items-center gap-2.5 rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
             <span data-i18n="cta.downloadFree">Скачать бесплатно</span>
-            <span class="cta-arrow" aria-hidden="true">↓</span>
+            <svg class="cta-arrow-ne h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7"/><path d="M8 7h9v9"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -665,7 +666,6 @@
         <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
           <button type="button" onclick="navigatePage('download')" class="btn-lime inline-flex items-center gap-2.5 rounded-2xl px-8 py-3.5 font-hud text-sm sm:text-base font-bold cursor-pointer">
             <span data-i18n="bottomCta.btn">Попробовать бесплатно</span>
-            <span class="cta-arrow" aria-hidden="true">↓</span>
           </button>
         </div>
       </div>
@@ -831,7 +831,10 @@
               </svg>
             </div>
             <div>
-              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.winTitle">Windows 10/11 x64</h2>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.winTitle">Windows 10/11 x64</h2>
+                <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-xs txt-soft" data-i18n="download.winSize">~24 МБ</span>
+              </div>
             </div>
           </div>
           <a href="https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.6/TicketsFlowOne_1.8.6.zip" onclick="handleReleaseClick('win');" data-i18n="download.winBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
@@ -859,10 +862,13 @@
               </svg>
             </div>
             <div>
-              <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.macTitle">macOS</h2>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="font-display text-lg font-bold txt-light" data-i18n="download.macTitle">macOS</h2>
+                <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-xs txt-soft" data-i18n="download.macSize">~61 МБ</span>
+              </div>
             </div>
           </div>
-          <a href="#" onclick="handleReleaseClick('mac'); return false;" data-i18n="download.macBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
+          <a href="https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.6MAC/TicketsFlowOne_1.8.6_macOS.zip" onclick="handleReleaseClick('mac');" data-i18n="download.macBtn" class="btn-lime shrink-0 rounded-xl px-5 py-3 text-center font-hud text-sm font-bold">
             Скачать для macOS
           </a>
         </div>
@@ -1057,6 +1063,7 @@
     const CONTACT_EMAIL = 'TicketsFlowOne@proton.me';
     const LANG_STORAGE_KEY = 'tfo_site_lang';
     const WIN_DOWNLOAD_URL = 'https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.6/TicketsFlowOne_1.8.6.zip';
+    const MAC_DOWNLOAD_URL = 'https://github.com/AleksKors23/ticketsflowone-releases/releases/download/V1.8.6MAC/TicketsFlowOne_1.8.6_macOS.zip';
 
     const TRANSLATIONS = {
       ru: {
@@ -1155,14 +1162,16 @@
         'download.wn2': 'Добавлены новые иконки и новый стиль оформления окна.',
         'download.wn3': 'Улучшена работа и функционал встроенного блокнота.',
         'download.winTitle': 'Windows 10/11 x64',
+        'download.winSize': '~24 МБ',
         'download.launchToggle': 'Запуск программы',
         'download.winLaunchText': '<p>Windows SmartScreen может показывать предупреждение при запуске новых приложений, которые ещё не имеют широкой репутации или цифровой подписи.</p><p>Если появится окно «Windows защитила ваш компьютер», нажмите <strong class="txt-light">«Подробнее»</strong> и убедитесь, что запускаете файл TicketsFlowOne, загруженный с нашего официального сайта. После проверки можно выбрать <strong class="txt-light">«Выполнить в любом случае»</strong>.</p>',
         'download.winBtn': 'Скачать для Windows 10/11 x64',
         'download.macTitle': 'macOS',
+        'download.macSize': '~61 МБ',
         'download.macLaunchText': '<p>macOS может блокировать запуск приложений, загруженных из интернета, если разработчик не имеет подтверждённой Apple цифровой подписи и нотариального заверения (Notarization).</p><p>Если появится предупреждение о невозможности проверить разработчика или безопасность приложения, сначала убедитесь, что вы скачали TicketsFlowOne с нашего официального сайта.</p><p>Для разрешения запуска откройте <strong class="txt-light">Системные настройки → Конфиденциальность и безопасность</strong>, найдите сообщение о заблокированном приложении и нажмите <strong class="txt-light">«Всё равно открыть»</strong>. Подтвердите действие в появившемся окне.</p>',
         'download.macBtn': 'Скачать для macOS',
-        'download.alertWin': 'Сюда подставим прямую ссылку на релиз Windows 10/11 x64',
-        'download.alertMac': 'Сюда подставим прямую ссылку на релиз macOS',
+        'download.noticeWin': 'Загружается архив Windows 10/11 x64 (~24 МБ).',
+        'download.noticeMac': 'Загружается архив macOS (~61 МБ).',
 
         'quickStart.title': 'Быстрый старт',
         'quickStart.s1Title': 'Скачайте в любую папку и запустите',
@@ -1326,14 +1335,16 @@
         'download.wn2': 'Added new icons and a refreshed window styling.',
         'download.wn3': 'Improved operation and features of the built-in notepad.',
         'download.winTitle': 'Windows 10/11 x64',
+        'download.winSize': '~24 MB',
         'download.launchToggle': 'Running the app',
         'download.winLaunchText': '<p>Windows SmartScreen may show a warning when launching new applications that do not yet have wide reputation or a digital signature.</p><p>If «Windows protected your PC» appears, click <strong class="txt-light">«More info»</strong> and make sure you are running the TicketsFlowOne file downloaded from our official website. After checking, you can select <strong class="txt-light">«Run anyway»</strong>.</p>',
         'download.winBtn': 'Download for Windows 10/11 x64',
         'download.macTitle': 'macOS',
+        'download.macSize': '~61 MB',
         'download.macLaunchText': '<p>macOS may block applications downloaded from the internet if the developer does not have an Apple-verified digital signature and notarization.</p><p>If you see a warning that the developer or app security cannot be verified, first make sure you downloaded TicketsFlowOne from our official website.</p><p>To allow launching, open <strong class="txt-light">System Settings → Privacy &amp; Security</strong>, find the message about the blocked app, and click <strong class="txt-light">«Open Anyway»</strong>. Confirm the action in the dialog that appears.</p>',
         'download.macBtn': 'Download for macOS',
-        'download.alertWin': 'Direct download link for Windows 10/11 x64 will be placed here',
-        'download.alertMac': 'Direct download link for macOS will be placed here',
+        'download.noticeWin': 'Downloading Windows 10/11 x64 archive (~24 MB).',
+        'download.noticeMac': 'Downloading macOS archive (~61 MB).',
 
         'quickStart.title': 'Quick start',
         'quickStart.s1Title': 'Download to any folder and run',
@@ -1497,14 +1508,16 @@
         'download.wn2': 'Додано нові іконки та новий стиль оформлення вікна.',
         'download.wn3': 'Покращено роботу й функціонал вбудованого блокнота.',
         'download.winTitle': 'Windows 10/11 x64',
+        'download.winSize': '~24 МБ',
         'download.launchToggle': 'Запуск програми',
         'download.winLaunchText': '<p>Windows SmartScreen може показувати попередження під час запуску нових програм, які ще не мають широкої репутації або цифрового підпису.</p><p>Якщо з’явиться вікно «Windows захистила ваш комп’ютер», натисніть <strong class="txt-light">«Докладніше»</strong> та переконайтеся, що запускаєте файл TicketsFlowOne, завантажений із нашого офіційного сайту. Після перевірки можна вибрати <strong class="txt-light">«Виконати в будь-якому разі»</strong>.</p>',
         'download.winBtn': 'Завантажити для Windows 10/11 x64',
         'download.macTitle': 'macOS',
+        'download.macSize': '~61 МБ',
         'download.macLaunchText': '<p>macOS може блокувати запуск програм, завантажених з інтернету, якщо розробник не має підтвердженого Apple цифрового підпису та нотаріального засвідчення (Notarization).</p><p>Якщо з’явиться попередження про неможливість перевірити розробника або безпеку програми, спочатку переконайтеся, що ви завантажили TicketsFlowOne із нашого офіційного сайту.</p><p>Для дозволу запуску відкрийте <strong class="txt-light">Системні параметри → Конфіденційність і безпека</strong>, знайдіть повідомлення про заблоковану програму та натисніть <strong class="txt-light">«Все одно відкрити»</strong>. Підтвердьте дію у вікні, що з’явиться.</p>',
         'download.macBtn': 'Завантажити для macOS',
-        'download.alertWin': 'Сюди підставимо пряме посилання на реліз Windows 10/11 x64',
-        'download.alertMac': 'Сюди підставимо пряме посилання на реліз macOS',
+        'download.noticeWin': 'Завантажується архів Windows 10/11 x64 (~24 МБ).',
+        'download.noticeMac': 'Завантажується архів macOS (~61 МБ).',
 
         'quickStart.title': 'Швидкий старт',
         'quickStart.s1Title': 'Завантажте в будь-яку папку та запустіть',
@@ -1526,13 +1539,13 @@
         'prevVer.v185_1': 'Додано вбудований блокнот для робочих нотаток.',
         'prevVer.v185_2': 'Доопрацьовано збереження налаштувань і поточного прогресу.',
         'prevVer.v185_3': 'Виправлено незначні помилки інтерфейсу.',
-        'prevVer.v184Title': 'Версія 1.8.4',
+        'prevVer.v184Title': 'Версия 1.8.4',
         'prevVer.v184_1': 'Покращено функціонал прорахунку темпу роботи.',
         'prevVer.v184_2': 'Виправлено збереження положення вікна під час використання двох моніторів.',
         'prevVer.v184_3': 'Незначні виправлення та покращення інтерфейсу.',
-        'prevVer.v183Title': 'Версія 1.8.3',
+        'prevVer.v183Title': 'Версия 1.8.3',
         'prevVer.v183_1': 'Додано функцію автоматичного запуску вибраних програм разом із TFO або окремо за кнопкою.',
-        'prevVer.v183_2': 'Додано нові шрифти.',
+        'prevVer.v183_2': 'Додано нові шрифты.',
 
         'faq.kicker': 'ЗАПИТАННЯ ТА ВІДПОВІДІ',
         'faq.title': 'FAQ',
@@ -1546,7 +1559,7 @@
         'faq.q4': 'Чи сильно навантажує комп’ютер?',
         'faq.a4': 'Практично не навантажує — менше 0,01% CPU. Можна спокійно тримати відкритим усю зміну поруч із робочими вікнами.',
         'faq.q5': 'Чому Windows або macOS можуть видати попередження під час запуску?',
-        'faq.a5': 'Вірусів усередині немає. Для незалежних утиліт без дорогого комерційного сертифіката система іноді показує стандартне попередження. На сторінці Download є покрокова підказка для Windows і macOS.',
+        'faq.a5': 'Вірусів усередині немає. Для незалежних утиліт без дорогого комерційного сертифіката система іноді показує стандартное попередження. На сторінці Download є покрокова підказка для Windows і macOS.',
         'faq.q6': 'Чи можна перенести програму на інший ПК або флешку?',
         'faq.a6': 'Так, програму можна спокійно перенести та запускати з флешки, але на новому пристрої знадобиться новий ліцензійний ключ.',
         'faq.q8': 'Що буде з налаштуваннями та ліцензійним ключем після виходу нової версії?',
@@ -1772,14 +1785,9 @@
     }
 
     function handleReleaseClick(os) {
-      if (os === 'win') {
-        const notice = document.getElementById('download-notice');
-        if (notice) notice.classList.add('hidden');
-        return;
-      }
       const notice = document.getElementById('download-notice');
       if (!notice) return;
-      notice.textContent = t('download.alertMac');
+      notice.textContent = os === 'mac' ? t('download.noticeMac') : t('download.noticeWin');
       notice.classList.remove('hidden');
     }
 
